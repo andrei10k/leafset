@@ -4,6 +4,7 @@ export { printHtml, openHtmlPreview, downloadFile } from './print'
 export { defaultLabels } from './types'
 export type {
   BlockDefinition,
+  BlockEditorContext,
   ChangeReason,
   LeafsetAction,
   LeafsetHandle,

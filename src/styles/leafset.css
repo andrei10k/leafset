@@ -806,6 +806,19 @@
   align-self: flex-start;
 }
 
+/* Slot for a host-provided block editor (renderBlockEditor). */
+.ls-block-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 160px;
+}
+
+.ls-block-editor :where(textarea, input, [contenteditable='true']) {
+  width: 100%;
+  font: 400 12px/1.6 var(--ls-font);
+}
+
 /* ------------------------------------------------------------------ toast */
 
 .ls-toast {

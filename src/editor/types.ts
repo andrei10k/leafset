@@ -179,6 +179,19 @@ export interface LeafsetHandle {
   saveDocument(name?: string): Promise<SavedDocument | null>
 }
 
+/**
+ * Context handed to `renderBlockEditor`. Mount a rich text editor here:
+ * `onChange` while typing (live, no history), `onCommit` once when done
+ * (one undo step), `onClose` to clear the selection.
+ */
+export interface BlockEditorContext {
+  block: Block
+  pageIndex: number
+  onChange: (patch: Partial<Block>) => void
+  onCommit: () => void
+  onClose: () => void
+}
+
 export interface LeafsetProps {
   // ---------------------------------------------------------------- document
   /** Controlled document. Omit to let leafset own the state. */
@@ -195,6 +208,11 @@ export interface LeafsetProps {
   blocks?: BlockDefinition[]
   /** Render a block yourself. Return `undefined` to fall back to `html`. */
   renderBlock?: (block: Block, context: { pageIndex: number; pageCount: number }) => ReactNode
+  /**
+   * Replace the built-in markup textarea with your own editor (TipTap,
+   * Lexical, TinyMCE). It occupies the inspector's markup section.
+   */
+  renderBlockEditor?: (context: BlockEditorContext) => ReactNode
   /** Values for `{{fields}}`, used by the canvas preview and by printing. */
   merge?: TemplateData
   /** Page sizes offered in the toolbar. Defaults to A4, Letter and Legal. */

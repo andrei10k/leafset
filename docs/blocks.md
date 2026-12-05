@@ -17,7 +17,35 @@ rename it, save.
 
 The same fields are available through the API: `onSelectionChange` tells you which block is
 selected, `ref.getDocument()` returns the document, and `setDocument(updateBlock(doc, id, { html }))`
-applies a change. That is the seam for plugging in a rich-text editor.
+applies a change.
+
+## Bring your own WYSIWYG
+
+`renderBlockEditor` replaces the inspector's markup textarea with your editor. You get the block,
+a live `onChange` (no history entry), `onCommit` (one undo step for the whole edit) and `onClose`.
+
+```tsx
+import { EditorContent, useEditor } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import { Leafset, type BlockEditorContext } from 'leafset'
+
+function BlockEditor({ block, onChange, onCommit }: BlockEditorContext) {
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content: block.html ?? '',
+    onUpdate: ({ editor }) => onChange({ html: editor.getHTML() }),
+    onBlur: () => onCommit()
+  })
+
+  return <EditorContent editor={editor} />
+}
+
+<Leafset blocks={blocks} renderBlockEditor={context => <BlockEditor {...context} />} />
+```
+
+Swap TipTap for Lexical, TinyMCE, Quill or a plain `<textarea>`; leafset never imports it. The
+same prop works for non-HTML block types, which is how you would edit `block.data` of a custom
+renderer.
 
 ## In code
 

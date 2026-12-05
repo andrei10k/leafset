@@ -32,6 +32,7 @@ import {
 | --- | --- | --- | --- |
 | `blocks` | `BlockDefinition[]` | `[]` | Palette entries. `blocks` from the package is the built-in set. |
 | `renderBlock` | `(block: Block, ctx: { pageIndex: number; pageCount: number }) => ReactNode` | – | Custom renderer per `block.type`. Return `undefined` to fall back to `block.html`. |
+| `renderBlockEditor` | `(ctx: BlockEditorContext) => ReactNode` | – | Replaces the inspector markup textarea with your own editor. |
 | `merge` | `Record<string, unknown>` | `{}` | Values for `{{fields}}`, applied to the canvas and to printing. |
 | `pageSizes` | `PageSizeName[]` | `['a4','letter','legal']` | Sizes offered in the toolbar. |
 | `canAddBlock` | `(definition: BlockDefinition, pageId: string) => boolean` | – | Return `false` to block the add. |

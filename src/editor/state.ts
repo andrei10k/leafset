@@ -86,8 +86,11 @@ export function useEditor(options: UseEditorOptions = {}): EditorApi {
   const undo = useCallback(() => {
     if (!past.length) return
     const previous = past[past.length - 1] as LeafsetDocument
+    // Capture before mutating the ref. Updaters run during render, so reading
+    // docRef.current inside them would pick up the value we are about to set.
+    const current = docRef.current
     setPast(history => history.slice(0, -1))
-    setFuture(history => [docRef.current, ...history])
+    setFuture(history => [current, ...history])
     gestureBase.current = null
     docRef.current = previous
     publish(previous)
@@ -96,8 +99,9 @@ export function useEditor(options: UseEditorOptions = {}): EditorApi {
   const redo = useCallback(() => {
     if (!future.length) return
     const next = future[0] as LeafsetDocument
+    const current = docRef.current
     setFuture(history => history.slice(1))
-    setPast(history => [...history, docRef.current])
+    setPast(history => [...history, current])
     gestureBase.current = null
     docRef.current = next
     publish(next)

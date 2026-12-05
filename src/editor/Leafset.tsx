@@ -93,6 +93,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
   const viewportRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const gestureRef = useRef<string | null>(null)
+  const markupGestureRef = useRef(false)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const zoomRef = useRef(zoom)
   zoomRef.current = zoom
@@ -411,6 +412,28 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     emit({ type: 'block.update', blockId, patch: { ...found.block }, document: next })
     props.onDocumentCommit?.(next)
   }, [editor, props.onBlockUpdate, props.onDocumentCommit, emit])
+
+  // --- custom block editor (renderBlockEditor) -----------------------------
+  const startMarkupEdit = useCallback(() => {
+    if (markupGestureRef.current) return
+    markupGestureRef.current = true
+    editor.beginGesture()
+  }, [editor])
+
+  const commitMarkupEdit = useCallback(
+    (blockId: string) => {
+      if (!markupGestureRef.current) return
+      markupGestureRef.current = false
+      editor.endGesture()
+      const next = editor.getDocument()
+      const found = findBlock(next, blockId)
+      if (!found) return
+      props.onBlockUpdate?.(blockId, { ...found.block }, next)
+      emit({ type: 'block.update', blockId, patch: { ...found.block }, document: next })
+      props.onDocumentCommit?.(next)
+    },
+    [editor, props.onBlockUpdate, props.onDocumentCommit, emit]
+  )
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>, block: Block) => {
@@ -757,6 +780,24 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
               labels={labels}
               canSave={canSave}
               readOnly={readOnly}
+              editorSlot={
+                props.renderBlockEditor && selected ? (
+                  <div className="ls-block-editor">
+                    {props.renderBlockEditor({
+                      block: selected,
+                      pageIndex: findBlock(doc, selected.id)?.pageIndex ?? 0,
+                      onChange: patch => {
+                        startMarkupEdit()
+                        editor.liveDocument(current =>
+                          patchDocumentBlock(current, selected.id, patch)
+                        )
+                      },
+                      onCommit: () => commitMarkupEdit(selected.id),
+                      onClose: () => select(null)
+                    })}
+                  </div>
+                ) : undefined
+              }
               onPatch={patch => selected && patchBlock(selected.id, patch)}
               onDuplicate={() => selected && duplicateBlockById(selected.id)}
               onRemove={() => selected && removeBlockById(selected.id)}

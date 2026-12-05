@@ -192,6 +192,7 @@ Full reference with types and defaults: [docs/api.md](docs/api.md).
 | `onDocumentCommit` | `(document) => void` | – | After a gesture or edit completes |
 | `blocks` | `BlockDefinition[]` | `[]` | Palette entries |
 | `renderBlock` | `(block, ctx) => ReactNode` | – | Custom renderers by `type` |
+| `renderBlockEditor` | `(ctx) => ReactNode` | – | Use your own editor for block markup |
 | `merge` | `Record<string, unknown>` | `{}` | Values for `{{fields}}`, in preview and print |
 | `storage` | `LeafsetStorage` | – | Blocks, uploads, documents |
 | `selection` / `onSelectionChange` | `string \| null` | – | Controlled selection |

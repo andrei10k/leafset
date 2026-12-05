@@ -4,12 +4,15 @@ import { NumberField } from './NumberField'
 import { TextField } from './TextField'
 import { MarkupEditor } from './MarkupEditor'
 import { BookmarkIcon, CopyIcon, LockIcon, TrashIcon, UnlockIcon } from '../ui/icons'
+import type { ReactNode } from 'react'
 
 export interface InspectorProps {
   block: Block | null
   labels: Labels
   canSave: boolean
   readOnly: boolean
+  /** Replaces `MarkupEditor` when the host supplied `renderBlockEditor`. */
+  editorSlot?: ReactNode
   onPatch: (patch: Partial<Block>) => void
   onDuplicate: () => void
   onRemove: () => void
@@ -111,15 +114,16 @@ export function Inspector(props: InspectorProps) {
         </div>
       )}
 
-      {isHtml && (
-        <MarkupEditor
-          key={block.id}
-          block={block}
-          labels={labels}
-          readOnly={readOnly}
-          onApply={html => props.onPatch({ html })}
-        />
-      )}
+      {isHtml &&
+        (props.editorSlot ?? (
+          <MarkupEditor
+            key={block.id}
+            block={block}
+            labels={labels}
+            readOnly={readOnly}
+            onApply={html => props.onPatch({ html })}
+          />
+        ))}
     </aside>
   )
 }
