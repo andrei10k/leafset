@@ -30,22 +30,62 @@ const arg = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`)
   return index === -1 ? fallback : process.argv[index + 1]
 }
-const voice = arg('voice', 'Samantha')
-const rate = Number(arg('rate', 172))
+const tts = arg('tts', 'edge')
+const voice = arg('voice', tts === 'say' ? 'Samantha' : 'en-US-AvaNeural')
+const rate = arg('rate', tts === 'say' ? '172' : '-4%')
+const edgeTts = process.env.EDGE_TTS ?? `${process.env.HOME}/.local/bin/edge-tts`
+const takesDir = arg('audio-dir', null)
 
 const log = (...parts) => console.log(...parts)
 
 // ------------------------------------------------------------------ narration
+
+/** Trim the silence these engines leave at both ends so scene timing is speech only. */
+const trim = (input, output) =>
+  run('ffmpeg', [
+    '-y', '-loglevel', 'error', '-i', input,
+    '-af',
+    'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,' +
+      'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse',
+    '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', output
+  ])
+
+async function speak(text, output, index) {
+  if (takesDir) {
+    const take = ['wav', 'mp3', 'm4a', 'aiff', 'aif']
+      .map(ext => path.join(takesDir, `s${index}.${ext}`))
+      .find(existsSync)
+    if (take) {
+      await trim(take, output)
+      log(`  ${String(index).padStart(2, '0')} take ${path.basename(take)}`)
+      return
+    }
+  }
+
+  if (tts === 'say') {
+    const aiff = `${output}.aiff`
+    await run('say', ['-v', voice, '-r', String(rate), '-o', aiff, text])
+    await trim(aiff, output)
+    return
+  }
+
+  if (tts === 'edge') {
+    const mp3 = `${output}.mp3`
+    await run(edgeTts, ['--voice', voice, `--rate=${rate}`, '--text', text, '--write-media', mp3])
+    await trim(mp3, output)
+    return
+  }
+
+  throw new Error(`unknown --tts ${tts}, use "edge" or "say"`)
+}
 
 async function synthesise() {
   await mkdir(audioDir, { recursive: true })
   const durations = []
 
   for (const [index, scene] of scenes.entries()) {
-    const aiff = path.join(audioDir, `s${index}.aiff`)
     const wav = path.join(audioDir, `s${index}.wav`)
-    await run('say', ['-v', voice, '-r', String(rate), '-o', aiff, scene.narration])
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', aiff, '-ar', '48000', '-ac', '1', wav])
+    await speak(scene.narration, wav, index)
     const { stdout } = await run('ffprobe', [
       '-v',
       'error',
@@ -220,14 +260,12 @@ function createHelpers(page, originRef) {
     },
     async click(locator) {
       const target = locator.first()
-      await target.scrollIntoViewIfNeeded().catch(() => {})
       const box = await target.boundingBox()
-      if (!box) throw new Error('nothing to click')
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 18 })
-      await page.waitForTimeout(90)
-      await page.mouse.down()
-      await page.waitForTimeout(70)
-      await page.mouse.up()
+      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 18 })
+      await page.waitForTimeout(80)
+      // Playwright's click re-checks the hit target, so a covered button fails loudly
+      // instead of silently doing nothing.
+      await target.click({ timeout: 6000 })
     },
     async type(locator, text, delay = 45) {
       await locator.type(text, { delay })
@@ -491,8 +529,13 @@ async function compose(videoFile, track, delayMs, totalSeconds, timeline) {
 // ------------------------------------------------------------------------ run
 
 const started = Date.now()
-log('narration')
+log(`narration · ${tts} · ${voice} · ${rate}`)
 const durations = await synthesise()
+
+if (process.argv.includes('--narration-only')) {
+  log(`\naudio in ${path.relative(root, audioDir)}`)
+  process.exit(0)
+}
 const { track, timeline, total } = await buildTrack(durations)
 log(`\ntimeline ${total.toFixed(1)}s across ${scenes.length} scenes`)
 

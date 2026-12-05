@@ -1,64 +1,64 @@
 1
-00:00:01,798 --> 00:00:07,377
+00:00:01,788 --> 00:00:07,848
 This is Leafset: a React editor for documents that have to look right on
 paper.
 
 2
-00:00:07,527 --> 00:00:18,718
+00:00:07,998 --> 00:00:20,745
 It works on real pages. Letter, A4, legal, measured in millimetres, with
 absolute positions and real page breaks. Build the invoice once, print it
 forever.
 
 3
-00:00:18,868 --> 00:00:28,404
+00:00:20,895 --> 00:00:31,645
 Fields come from your data. Change the client, change the total, and the
 page updates as you type. The same layout can render a thousand different
 invoices.
 
 4
-00:00:28,554 --> 00:00:34,142
+00:00:31,795 --> 00:00:37,812
 Every template is plain JSON, so a document is never trapped inside the
 editor.
 
 5
-00:00:34,292 --> 00:00:42,689
+00:00:37,962 --> 00:00:47,487
 The palette holds ready-made blocks. Drag one onto the page, and it lands
 where you drop it. Blocks snap to the page and to each other.
 
 6
-00:00:42,839 --> 00:00:51,101
+00:00:47,637 --> 00:00:56,697
 Blocks are HTML. Edit the markup in the inspector, name it, save it to the
 library, and it is waiting there next time.
 
 7
-00:00:51,251 --> 00:01:05,905
+00:00:56,847 --> 00:01:13,843
 Most options leave a gap. PDF libraries give you an API and no editor.
 Page builders are made for websites, where layout flows. Leafset is the
 page layer in between: arrange the page visually, and ship plain HTML.
 
 8
-00:01:06,055 --> 00:01:14,475
+00:01:13,993 --> 00:01:23,126
 Everything is a prop, including the theme. Change a few tokens and the
 editor matches your product. The page keeps its own CSS.
 
 9
-00:01:14,625 --> 00:01:25,688
+00:01:23,276 --> 00:01:35,505
 Saving is an adapter. Seven optional methods, a bundled HTTP client and a
 working example server, so blocks, images and documents go wherever you
 point them.
 
 10
-00:01:25,838 --> 00:01:37,462
+00:01:35,655 --> 00:01:48,062
 Print gives you the PDF. Export gives you a single standalone HTML file:
 no editor chrome, no scripts, just the page. Hand it to any HTML to PDF
 engine.
 
 11
-00:01:37,612 --> 00:01:44,523
+00:01:48,212 --> 00:01:55,620
 This is what comes out. Clean markup, real page sizes, ready to print or
 to send to a renderer.
 
 12
-00:01:44,673 --> 00:01:49,717
+00:01:55,770 --> 00:02:02,191
 Leafset is MIT licensed. npm install leafset. The code and the docs are on
 GitHub.

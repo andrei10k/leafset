@@ -396,15 +396,21 @@ npm run pdf:samples      # out/*.pdf, rendered with your installed Chrome
 recording timed against it, then ffmpeg.
 
 ```bash
-npx playwright install ffmpeg   # the capture binary Playwright records with
-npm run dev                     # the video drives the playground on :5173
-npm run demo -- --voice "Ava (Premium)" --rate 168
+npx playwright install ffmpeg    # the capture binary Playwright records with
+uv tool install edge-tts         # neural narration, no API key
+npm run dev                      # the video drives the playground on :5173
+npm run demo
 ```
 
+The voice is Microsoft's `en-US-AvaNeural` through `edge-tts`. `--voice en-US-AndrewNeural`
+gives the male read, `--rate=-8%` slows it down, `--tts say` falls back to macOS speech
+offline. Scenes are measured from the real audio, so the video re-times itself around any
+change of voice.
+
 Lines and on-screen actions live in [scripts/demo/scenes.mjs](scripts/demo/scenes.mjs), the
-title cards in [scripts/demo/cards.mjs](scripts/demo/cards.mjs). Narration is macOS `say`, so
-swapping in a human or ElevenLabs recording means replacing the per-scene audio files and
-keeping the same timings.
+title cards in [scripts/demo/cards.mjs](scripts/demo/cards.mjs). To use a human recording,
+drop `s0.wav` … `s11.wav` (or `.mp3`, `.m4a`, `.aiff`) into a folder and pass
+`--audio-dir ./takes`: any scene with a file uses it and keeps the same timing pipeline.
 
 ## License
 

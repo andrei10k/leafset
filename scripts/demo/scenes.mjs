@@ -60,8 +60,13 @@ export const scenes = [
     gap: 900,
     async run(h) {
       const { page } = h
-      await h.click(page.locator('.demo-bar button', { hasText: 'Letterhead letter' }))
-      await h.wait(700)
+      const tab = page.locator('.demo-bar button', { hasText: 'Letterhead letter' })
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await h.click(tab)
+        await h.wait(450)
+        if (((await tab.getAttribute('class')) ?? '').includes('is-active')) break
+      }
+      await h.wait(400)
       await h.click(page.locator('.ls-toolbar button[aria-label="Fit"]'))
       await h.moveTo(page.locator('.ls-page'), 0.5, 0.42, 30)
     }
@@ -79,8 +84,13 @@ export const scenes = [
       const item = page.locator('.ls-palette-body .ls-item').filter({ hasText: 'client-signature-name' }).first()
       await item.scrollIntoViewIfNeeded()
       await h.moveTo(item, 0.35, 0.5, 18)
-      await h.drag(item, { pageX: 0.62, pageY: 0.79 })
-      await h.wait(420)
+      const before = await page.locator('.ls-block').count()
+      await h.drag(item, { pageX: 0.62, pageY: 0.85 })
+      await h.wait(300)
+      if ((await page.locator('.ls-block').count()) === before) {
+        await h.drag(item, { pageX: 0.62, pageY: 0.85 })
+        await h.wait(300)
+      }
       await h.drag(page.locator('.ls-block.is-selected'), { dx: -70, dy: -6 }, { fromCenter: true })
     }
   },
