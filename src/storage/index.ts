@@ -1,0 +1,5 @@
+export * from './types'
+export { createLocalStorage } from './local'
+export type { LocalStorageOptions } from './local'
+export { createHttpStorage } from './http'
+export type { HttpStorageOptions } from './http'

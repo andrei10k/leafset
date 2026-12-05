@@ -1,0 +1,65 @@
+{
+  "name": "leafset",
+  "version": "0.1.0",
+  "description": "Compose print-ready pages from HTML blocks. Design in the browser, export clean HTML, print it or turn it into a PDF.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pdf",
+    "document",
+    "invoice",
+    "page",
+    "print",
+    "react",
+    "editor",
+    "template"
+  ],
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/leafset.cjs",
+  "module": "./dist/leafset.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/leafset.js",
+      "require": "./dist/leafset.cjs"
+    },
+    "./style.css": "./dist/leafset.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/fix-types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "export:samples": "npm run build && node scripts/export-samples.mjs",
+    "pdf:samples": "node scripts/make-pdf.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.65.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "leafset-example-server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Reference backend for leafset: blocks, image uploads, documents, PDF.",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

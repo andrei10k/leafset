@@ -1,0 +1,98 @@
+# Authoring blocks
+
+A block is a definition plus a piece of markup.
+
+```ts
+interface BlockDefinition {
+  id: string                 // stable, also used for saved blocks
+  name: string               // shown in the palette
+  category: string           // palette group
+  description?: string
+  html?: string              // the markup, may contain {{fields}}
+  type?: string              // 'html' by default
+  data?: Record<string, unknown>
+  defaultWidth?: number      // px, used when dropped
+  defaultHeight?: number
+}
+```
+
+```ts
+export const quoteHeader: BlockDefinition = {
+  id: 'quote-header',
+  name: 'Quote header',
+  category: 'Header',
+  defaultWidth: 704,
+  defaultHeight: 96,
+  html: `
+    <div style="font-family:Georgia,serif;color:#1b1917">
+      <div style="font-size:22px">{{company-name}}</div>
+      <div style="height:1px;background:#e3ded6;margin-top:14px"></div>
+    </div>`
+}
+```
+
+## Rules
+
+1. **Inline every style.** The exported HTML has no stylesheet and no classes you can rely on.
+   Use a `style` attribute on each element.
+2. **No scripts, no external CSS.** Renderers may sandbox them away, and they break email.
+3. **Set `defaultWidth`.** A block dropped without a width shrinks to its content and looks broken.
+   Match the page: a Letter page is 816px wide, so 704px with 56px margins.
+4. **Height is optional.** Fixed heights clip; leave them out for text you might grow.
+5. **Percent heights need a sized parent.** The block box is sized when `defaultHeight` is set,
+   so `height: 100%` works there.
+6. **Use tabular numbers for money.** `font-variant-numeric: tabular-nums` keeps columns aligned.
+7. **Web-safe fonts.** System UI stacks, Georgia, Times. Custom fonts must be embedded by you.
+
+## Merge fields
+
+```html
+<div style="font-size:12px">{{client-company}}</div>
+
+{{#items}}
+  <tr><td>{{description}}</td><td>{{amount}}</td></tr>
+{{/items}}
+```
+
+Fields resolve against the current item first, then the root data. Unknown fields stay visible
+on purpose, so a missing value is obvious instead of silently blank.
+
+## Thumbnails
+
+The palette renders your markup scaled down. Keep the top-left of the block representative:
+that is what people see when choosing.
+
+## Saving your own
+
+Users can save any placed block to their library from the selection toolbar. That stores the
+same `BlockDefinition` shape through `storage.saveBlock`, so saved blocks and bundled blocks
+are interchangeable:
+
+```ts
+const definition = {
+  id: uid('saved'),
+  name: 'Our letterhead',
+  category: 'Header',
+  html: block.html,
+  defaultWidth: block.width,
+  defaultHeight: block.height
+}
+```
+
+## Templates
+
+A template is just a document plus sample data:
+
+```ts
+interface LeafsetTemplate {
+  id: string
+  name: string
+  description?: string
+  document: LeafsetDocument
+  data: TemplateData
+}
+```
+
+Documents are snapshots: editing a block definition does not retroactively change templates
+built before. Build templates from `presets/blocks` at author time (see
+`src/presets/templates/invoice-studio.ts`) or store the JSON your users save.
