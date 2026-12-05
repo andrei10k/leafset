@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { BlockDefinition, Labels } from '../types'
 import { PaletteItem } from './PaletteItem'
-import { ImageIcon, SearchIcon } from '../ui/icons'
+import { ImageIcon, PlusIcon, SearchIcon } from '../ui/icons'
 import { cx } from '../ui/utils'
 
 export interface PaletteProps {
@@ -9,9 +9,11 @@ export interface PaletteProps {
   saved: BlockDefinition[]
   labels: Labels
   canUpload: boolean
+  canCreate: boolean
   canDeleteSaved: boolean
   busy: boolean
   onAdd: (definition: BlockDefinition) => void
+  onCreate: () => void
   onDeleteSaved: (id: string) => void
   onUpload: () => void
 }
@@ -110,6 +112,15 @@ export function Palette(props: PaletteProps) {
       </div>
 
       <div className="ls-palette-foot">
+        <button
+          type="button"
+          className="ls-ghost-button"
+          onClick={props.onCreate}
+          disabled={!props.canCreate}
+        >
+          <PlusIcon />
+          <span>{labels.newBlock}</span>
+        </button>
         <button
           type="button"
           className="ls-ghost-button"

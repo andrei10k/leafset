@@ -1,6 +1,7 @@
 import type { Block } from '../../document'
 import type { Labels } from '../types'
 import { NumberField } from './NumberField'
+import { TextField } from './TextField'
 import { MarkupEditor } from './MarkupEditor'
 import { BookmarkIcon, CopyIcon, LockIcon, TrashIcon, UnlockIcon } from '../ui/icons'
 
@@ -38,6 +39,16 @@ export function Inspector(props: InspectorProps) {
         <span className="ls-eyebrow">{labels.inspector}</span>
         <span className="ls-badge">{isHtml ? 'html' : block.type}</span>
       </header>
+
+      <div className="ls-inspector-section">
+        <TextField
+          label={labels.blockName}
+          value={String(block.data?.name ?? '')}
+          placeholder="Block name"
+          disabled={readOnly}
+          onCommit={name => props.onPatch({ data: { ...block.data, name } })}
+        />
+      </div>
 
       <div className="ls-inspector-section">
         <span className="ls-field-label">{labels.position}</span>

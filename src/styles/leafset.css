@@ -426,6 +426,9 @@
 }
 
 .ls-palette-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 10px 12px 14px;
   border-top: 1px solid var(--ls-line);
 }
@@ -769,6 +772,12 @@
   background: var(--ls-panel);
 }
 
+.ls-field.is-text input {
+  font-family: var(--ls-font);
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
 .ls-inspector-actions {
   display: flex;
   flex-wrap: wrap;
@@ -866,13 +875,15 @@
 @media (max-width: 980px) {
   .ls-body {
     flex-direction: column;
+    overflow-y: auto;
   }
 
   .ls-palette {
     width: 100%;
+    flex: none;
     border-right: 0;
     border-bottom: 1px solid var(--ls-line);
-    max-height: 220px;
+    max-height: 240px;
   }
 
   .ls-group-items {
@@ -886,12 +897,17 @@
 
   .ls-inspector {
     width: 100%;
+    flex: none;
     border-left: 0;
     border-top: 1px solid var(--ls-line);
   }
 
+  /* The canvas keeps its own height so the page never collapses. */
   .ls-canvas {
-    padding: 28px 16px 48px;
+    flex: 1 0 auto;
+    min-height: 560px;
+    overflow: visible;
+    padding: 32px 16px 48px;
   }
 }
 

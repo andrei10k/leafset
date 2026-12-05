@@ -273,6 +273,18 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     [placeBlock]
   )
 
+  /** A blank block to start from: write the markup in the inspector, then save it. */
+  const createBlankBlock = useCallback(() => {
+    placeBlock({
+      id: uid('blank'),
+      name: 'New block',
+      category: 'Custom',
+      html: '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed #C9C1B4;border-radius:6px;padding:8px;text-align:center;font:400 11px/1.5 -apple-system, \'Segoe UI\', Arial, sans-serif;color:#857E74">Empty block. Write its markup in the inspector.</div>',
+      defaultWidth: 320,
+      defaultHeight: 90
+    })
+  }, [placeBlock])
+
   const patchBlock = useCallback(
     (blockId: string, patch: Partial<Block>) => {
       const current = editor.getDocument()
@@ -700,9 +712,11 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
               saved={savedBlocks}
               labels={labels}
               canUpload={!readOnly}
+              canCreate={!readOnly}
               canDeleteSaved={Boolean(props.storage?.deleteBlock)}
               busy={busy}
               onAdd={addFromDefinition}
+              onCreate={createBlankBlock}
               onDeleteSaved={deleteSavedBlock}
               onUpload={() => fileInputRef.current?.click()}
             />

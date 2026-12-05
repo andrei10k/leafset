@@ -150,8 +150,26 @@ Already have an upload endpoint? Skip the adapter and use the callback:
 
 ## Custom blocks
 
+In code, a block is a definition plus markup:
+
+```ts
+const quoteHeader = {
+  id: 'quote-header',
+  name: 'Quote header',
+  category: 'Header',
+  html: '<div style="font-size:22px">{{company-name}}</div>',
+  defaultWidth: 704
+}
+```
+
+In the app: **New block** in the palette footer creates an empty block, the inspector lets you
+name it and write its markup, and **Save to library** stores it under the Saved tab. Full
+walkthrough in [docs/blocks.md](docs/blocks.md).
+
+Any block can render as React instead of HTML:
+
 ```tsx
-// Render anything React can render. Return undefined to fall back to `html`.
+// Return undefined to fall back to `html`.
 <Leafset renderBlock={(block, { pageIndex }) =>
   block.type === 'chart' ? <MyChart data={block.data} /> : undefined
 } />

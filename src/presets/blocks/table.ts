@@ -77,7 +77,7 @@ export const totalsBlocks: BlockDefinition[] = [
     category: 'Table',
     description: 'Subtotal, tax and the amount due.',
     defaultWidth: 300,
-    defaultHeight: 168,
+    defaultHeight: 140,
     html: `<div style="font-family:${SANS}">
   <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;color:${SOFT}"><span>Subtotal</span><span style="font-variant-numeric:tabular-nums;color:${INK}">{{subtotal}}</span></div>
   <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;color:${SOFT}"><span>{{tax-label}}</span><span style="font-variant-numeric:tabular-nums;color:${INK}">{{tax}}</span></div>
@@ -85,7 +85,6 @@ export const totalsBlocks: BlockDefinition[] = [
     <span style="${label(ACCENT, '9.5px', '.18em')}">Total due</span>
     <span style="font-family:Georgia,serif;font-size:21px;color:${INK};font-variant-numeric:tabular-nums">{{total}}</span>
   </div>
-  <div style="margin-top:10px;font-size:11px;line-height:1.6;color:${MUTED}">{{payment-terms}}</div>
 </div>`
   }
 ]

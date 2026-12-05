@@ -1,6 +1,25 @@
 # Authoring blocks
 
-A block is a definition plus a piece of markup.
+A block is a definition plus a piece of markup. You can add blocks in code, or build and save
+them inside the editor.
+
+## In the app
+
+1. **New block** in the palette footer adds an empty block, selected.
+2. **Name** in the inspector names it. That name is what the library will store.
+3. **Markup** in the inspector: write or paste the HTML, then **Apply**.
+4. **Save to library** (bookmark in the floating toolbar, or the inspector button). It shows up
+   under **Saved**, grouped by category.
+5. To remove it, hover the entry in the Saved tab and press the bin icon.
+
+To fork an existing block instead: place it, duplicate it (`Cmd/Ctrl + D`), edit the markup,
+rename it, save.
+
+The same fields are available through the API: `onSelectionChange` tells you which block is
+selected, `ref.getDocument()` returns the document, and `setDocument(updateBlock(doc, id, { html }))`
+applies a change. That is the seam for plugging in a rich-text editor.
+
+## In code
 
 ```ts
 interface BlockDefinition {
