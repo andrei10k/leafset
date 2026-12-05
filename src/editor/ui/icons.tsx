@@ -96,15 +96,17 @@ export const CopyIcon = (props: IconProps) => (
 
 export const FrontIcon = (props: IconProps) => (
   <Icon {...props}>
-    <rect x="4" y="4" width="12" height="12" rx="2" />
-    <path d="M9 19h11V8" />
+    {/* dashed block behind, solid block in front */}
+    <rect x="3.5" y="3.5" width="11" height="11" rx="1" strokeDasharray="2.5 2.5" opacity={0.55} />
+    <rect x="9" y="9" width="11.5" height="11.5" rx="1" fill="currentColor" stroke="none" />
   </Icon>
 )
 
 export const BackIcon = (props: IconProps) => (
   <Icon {...props}>
-    <rect x="9" y="9" width="11" height="11" rx="2" />
-    <path d="M15 5H4v11" />
+    {/* solid block behind, outlined block in front */}
+    <rect x="3.5" y="3.5" width="11" height="11" rx="1" fill="currentColor" stroke="none" opacity={0.55} />
+    <rect x="9" y="9" width="11.5" height="11.5" rx="1" />
   </Icon>
 )
 
@@ -125,6 +127,12 @@ export const UnlockIcon = (props: IconProps) => (
 export const BookmarkIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M6 4h12v17l-6-4-6 4z" />
+  </Icon>
+)
+
+export const BookmarkFilledIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 4h12v17l-6-4-6 4z" fill="currentColor" />
   </Icon>
 )
 

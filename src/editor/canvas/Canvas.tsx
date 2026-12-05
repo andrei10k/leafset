@@ -14,6 +14,7 @@ export interface CanvasProps {
   labels: Labels
   guides: Guide[]
   canSave: boolean
+  isSaved: boolean
   viewportRef: RefObject<HTMLDivElement>
   renderBlock?: LeafsetProps['renderBlock']
   onSelect: (blockId: string | null) => void
@@ -53,6 +54,7 @@ export function Canvas(props: CanvasProps) {
             labels={labels}
             guides={props.guides}
             canSave={props.canSave}
+            isSaved={props.isSaved}
             renderBlock={props.renderBlock}
             onSelect={props.onSelect}
             onBegin={props.onBegin}

@@ -101,6 +101,8 @@ export interface Labels {
   savedEmpty: string
   newBlock: string
   blockName: string
+  blockDeleted: string
+  undoAction: string
   insertImage: string
   imageInserted: string
   uploadFailed: string
@@ -148,6 +150,8 @@ export const defaultLabels: Labels = {
   savedEmpty: 'Blocks you save appear here.',
   newBlock: 'New block',
   blockName: 'Name',
+  blockDeleted: 'Block deleted',
+  undoAction: 'Undo',
   insertImage: 'Upload image',
   imageInserted: 'Image added',
   uploadFailed: 'Upload failed',

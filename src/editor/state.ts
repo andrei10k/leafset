@@ -52,7 +52,10 @@ export function useEditor(options: UseEditorOptions = {}): EditorApi {
     (input: LeafsetDocument | ((current: LeafsetDocument) => LeafsetDocument)) => {
       const next = typeof input === 'function' ? input(docRef.current) : input
       if (next === docRef.current) return
-      setPast(history => [...history, docRef.current].slice(-historyLimit))
+      // Read the ref outside the updater: updaters run during the next render,
+      // and by then docRef.current already points at `next`.
+      const previous = docRef.current
+      setPast(history => [...history, previous].slice(-historyLimit))
       setFuture([])
       gestureBase.current = null
       docRef.current = next

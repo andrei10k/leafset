@@ -229,6 +229,8 @@ ref.current?.saveDocument('Q1 invoice')
 | Arrows | Nudge the selected block 1px, 10px with Shift |
 | Delete / Backspace | Delete the block |
 | Cmd/Ctrl + D | Duplicate |
+| Cmd/Ctrl + Z | Undo |
+| Cmd/Ctrl + Shift + Z | Redo |
 | Escape | Clear selection |
 
 ## Theming

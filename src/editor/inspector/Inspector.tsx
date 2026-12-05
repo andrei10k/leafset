@@ -3,13 +3,14 @@ import type { Labels } from '../types'
 import { NumberField } from './NumberField'
 import { TextField } from './TextField'
 import { MarkupEditor } from './MarkupEditor'
-import { BookmarkIcon, CopyIcon, LockIcon, TrashIcon, UnlockIcon } from '../ui/icons'
+import { BookmarkFilledIcon, BookmarkIcon, CopyIcon, LockIcon, TrashIcon, UnlockIcon } from '../ui/icons'
 import type { ReactNode } from 'react'
 
 export interface InspectorProps {
   block: Block | null
   labels: Labels
   canSave: boolean
+  isSaved: boolean
   readOnly: boolean
   /** Replaces `MarkupEditor` when the host supplied `renderBlockEditor`. */
   editorSlot?: ReactNode
@@ -102,9 +103,14 @@ export function Inspector(props: InspectorProps) {
             <span>{labels.duplicate}</span>
           </button>
           {props.canSave && (
-            <button type="button" className="ls-ghost-button is-compact" onClick={props.onSave}>
-              <BookmarkIcon />
-              <span>{labels.saveBlock}</span>
+            <button
+              type="button"
+              className="ls-ghost-button is-compact"
+              onClick={props.onSave}
+              disabled={props.isSaved}
+            >
+              {props.isSaved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
+              <span>{props.isSaved ? labels.savedBlock : labels.saveBlock}</span>
             </button>
           )}
           <button type="button" className="ls-ghost-button is-compact is-danger" onClick={props.onRemove}>

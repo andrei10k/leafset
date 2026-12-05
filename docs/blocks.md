@@ -9,7 +9,8 @@ them inside the editor.
 2. **Name** in the inspector names it. That name is what the library will store.
 3. **Markup** in the inspector: write or paste the HTML, then **Apply**.
 4. **Save to library** (bookmark in the floating toolbar, or the inspector button). It shows up
-   under **Saved**, grouped by category.
+   under **Saved**, grouped by category. The button turns into a filled bookmark and stops
+   accepting clicks until the block changes again, so you always know where you stand.
 5. To remove it, hover the entry in the Saved tab and press the bin icon.
 
 To fork an existing block instead: place it, duplicate it (`Cmd/Ctrl + D`), edit the markup,

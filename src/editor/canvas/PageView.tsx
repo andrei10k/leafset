@@ -5,6 +5,7 @@ import type { Labels, LeafsetProps } from '../types'
 import { BlockView } from './BlockView'
 import { SelectionActions } from './SelectionActions'
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, TrashIcon } from '../ui/icons'
+import { Tooltip } from '../ui/Tooltip'
 import { cx } from '../ui/utils'
 
 export interface PageViewProps {
@@ -19,6 +20,7 @@ export interface PageViewProps {
   labels: Labels
   guides: Guide[]
   canSave: boolean
+  isSaved: boolean
   renderBlock?: LeafsetProps['renderBlock']
   onSelect: (blockId: string | null) => void
   onBegin: () => void
@@ -42,6 +44,7 @@ export function PageView(props: PageViewProps) {
   const { setNodeRef, isOver } = useDroppable({ id: page.id, data: { pageId: page.id } })
 
   const selectedBlock = page.blocks.find(block => block.id === selectedId) ?? null
+  const selectedIndex = selectedBlock ? page.blocks.indexOf(selectedBlock) : -1
   const others = page.blocks
     .filter(block => block.id !== selectedId && !block.hidden)
     .map(block => ({
@@ -60,41 +63,49 @@ export function PageView(props: PageViewProps) {
         <span className="ls-page-label">{labels.pageLabel(pageIndex + 1, pageCount)}</span>
         {!readOnly && (
           <div className="ls-page-controls">
-            <button
-              type="button"
-              className="ls-icon-button"
-              title={labels.duplicate}
-              onClick={props.onDuplicatePage}
-            >
-              <CopyIcon />
-            </button>
-            <button
-              type="button"
-              className="ls-icon-button"
-              title={labels.moveUp}
-              disabled={pageIndex === 0}
-              onClick={() => props.onMovePage(-1)}
-            >
-              <ArrowUpIcon />
-            </button>
-            <button
-              type="button"
-              className="ls-icon-button"
-              title={labels.moveDown}
-              disabled={pageIndex === pageCount - 1}
-              onClick={() => props.onMovePage(1)}
-            >
-              <ArrowDownIcon />
-            </button>
-            <button
-              type="button"
-              className="ls-icon-button is-danger"
-              title={labels.remove}
-              disabled={pageCount <= 1}
-              onClick={props.onRemovePage}
-            >
-              <TrashIcon />
-            </button>
+            <Tooltip label={labels.duplicate} side="bottom">
+              <button
+                type="button"
+                className="ls-icon-button"
+                aria-label={labels.duplicate}
+                onClick={props.onDuplicatePage}
+              >
+                <CopyIcon size={13} />
+              </button>
+            </Tooltip>
+            <Tooltip label={labels.moveUp} side="bottom">
+              <button
+                type="button"
+                className="ls-icon-button"
+                aria-label={labels.moveUp}
+                disabled={pageIndex === 0}
+                onClick={() => props.onMovePage(-1)}
+              >
+                <ArrowUpIcon size={13} />
+              </button>
+            </Tooltip>
+            <Tooltip label={labels.moveDown} side="bottom">
+              <button
+                type="button"
+                className="ls-icon-button"
+                aria-label={labels.moveDown}
+                disabled={pageIndex === pageCount - 1}
+                onClick={() => props.onMovePage(1)}
+              >
+                <ArrowDownIcon size={13} />
+              </button>
+            </Tooltip>
+            <Tooltip label={labels.remove} side="bottom">
+              <button
+                type="button"
+                className="ls-icon-button is-danger"
+                aria-label={labels.remove}
+                disabled={pageCount <= 1}
+                onClick={props.onRemovePage}
+              >
+                <TrashIcon size={13} />
+              </button>
+            </Tooltip>
           </div>
         )}
       </div>
@@ -157,8 +168,12 @@ export function PageView(props: PageViewProps) {
         <SelectionActions
           block={selectedBlock}
           zoom={zoom}
+          pageWidth={Math.round(size.widthPx * zoom)}
+          atFront={selectedIndex === page.blocks.length - 1}
+          atBack={selectedIndex === 0}
           labels={labels}
           canSave={props.canSave}
+          isSaved={props.isSaved}
           onDuplicate={() => props.onDuplicateBlock(selectedBlock.id)}
           onRemove={() => props.onRemoveBlock(selectedBlock.id)}
           onFront={() => props.onReorderBlock(selectedBlock.id, 'front')}

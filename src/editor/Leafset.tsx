@@ -87,10 +87,29 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
   const [guides, setGuides] = useState<Guide[]>([])
   const [dragging, setDragging] = useState<BlockDefinition | null>(null)
   const [busy, setBusy] = useState(false)
-  const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
+  const [toast, setToast] = useState<{
+    text: string
+    tone: 'ok' | 'error'
+    action?: { label: string; onClick: () => void }
+  } | null>(null)
   const [loadedBlocks, setLoadedBlocks] = useState<BlockDefinition[]>([])
   const savedBlocks = props.savedBlocks !== undefined ? props.savedBlocks : loadedBlocks
+  const [savedIds, setSavedIds] = useState<string[]>([])
 
+  const markSaved = useCallback((blockId: string, saved: boolean) => {
+    setSavedIds(previous =>
+      saved ? [...new Set([...previous, blockId])] : previous.filter(id => id !== blockId)
+    )
+  }, [])
+
+  const undoRef = useRef(editor.undo)
+  undoRef.current = editor.undo
+
+  const redoRef = useRef(editor.redo)
+  redoRef.current = editor.redo
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const touchedRef = useRef(false)
   const viewportRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const gestureRef = useRef<string | null>(null)
@@ -118,13 +137,16 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     [props.onAction]
   )
 
-  const showToast = useCallback((text: string, tone: 'ok' | 'error') => {
-    setToast({ text, tone })
-  }, [])
+  const showToast = useCallback(
+    (text: string, tone: 'ok' | 'error', action?: { label: string; onClick: () => void }) => {
+      setToast({ text, tone, action })
+    },
+    []
+  )
 
   useEffect(() => {
     if (!toast) return
-    const timer = window.setTimeout(() => setToast(null), 2600)
+    const timer = window.setTimeout(() => setToast(null), toast.action ? 6000 : 2600)
     return () => window.clearTimeout(timer)
   }, [toast])
 
@@ -295,8 +317,9 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
       applyDocument(next, 'update-block')
       props.onBlockUpdate?.(blockId, patch, next)
       emit({ type: 'block.update', blockId, patch, document: next })
+      markSaved(blockId, false)
     },
-    [editor, applyDocument, props.onBlockUpdate, emit]
+    [editor, applyDocument, props.onBlockUpdate, emit, markSaved]
   )
 
   const removeBlockById = useCallback(
@@ -304,10 +327,15 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
       const current = editor.getDocument()
       const next = applyDocument(dropBlock(current, blockId), 'remove-block')
       if (selectedId === blockId) select(null)
+      markSaved(blockId, false)
       props.onBlockRemove?.(blockId, next)
       emit({ type: 'block.remove', blockId, document: next })
+      showToast(labels.blockDeleted, 'ok', {
+        label: labels.undoAction,
+        onClick: () => undoRef.current()
+      })
     },
-    [editor, applyDocument, selectedId, select, props.onBlockRemove, emit]
+    [editor, applyDocument, selectedId, select, markSaved, props.onBlockRemove, emit, showToast, labels]
   )
 
   const duplicateBlockById = useCallback(
@@ -412,7 +440,8 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     props.onBlockUpdate?.(blockId, { ...found.block }, next)
     emit({ type: 'block.update', blockId, patch: { ...found.block }, document: next })
     props.onDocumentCommit?.(next)
-  }, [editor, props.onBlockUpdate, props.onDocumentCommit, emit])
+    markSaved(blockId, false)
+  }, [editor, props.onBlockUpdate, props.onDocumentCommit, emit, markSaved])
 
   // --- custom block editor (renderBlockEditor) -----------------------------
   const startMarkupEdit = useCallback(() => {
@@ -550,6 +579,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
       try {
         const stored = await props.storage.saveBlock(definition)
         setSavedBlocks([...savedBlocks.filter(candidate => candidate.id !== stored.id), stored])
+        markSaved(blockId, true)
         showToast(labels.savedBlock, 'ok')
         props.onBlockSaved?.(stored)
         emit({ type: 'block.save', blockId, definition: stored, document: current })
@@ -690,6 +720,42 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     }
   }))
 
+  // Undo and redo listen on the window, because focus goes to <body> as soon as
+  // the focused block is deleted, which is exactly when undo is wanted. A flag
+  // keeps the shortcut scoped to the editor the user last touched.
+  useEffect(() => {
+    const isInside = (target: EventTarget | null) =>
+      Boolean(rootRef.current && target instanceof Node && rootRef.current.contains(target))
+
+    const track = (event: Event) => {
+      touchedRef.current = isInside(event.target)
+    }
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || !touchedRef.current) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const key = event.key.toLowerCase()
+      if (key === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) redoRef.current()
+        else undoRef.current()
+      } else if (key === 'y') {
+        event.preventDefault()
+        redoRef.current()
+      }
+    }
+
+    document.addEventListener('pointerdown', track, true)
+    document.addEventListener('focusin', track, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', track, true)
+      document.removeEventListener('focusin', track, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
   // ------------------------------------------------------------------- render
   const selected = selectedId ? findBlock(doc, selectedId)?.block ?? null : null
   const canSave = Boolean(props.storage?.saveBlock)
@@ -697,6 +763,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
 
   return (
     <div
+      ref={rootRef}
       className={['leafset', props.className].filter(Boolean).join(' ')}
       style={{ ...themeToStyle(props.theme), ...props.style }}
       data-readonly={readOnly || undefined}
@@ -756,6 +823,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
             labels={labels}
             guides={guides}
             canSave={canSave}
+            isSaved={selectedId ? savedIds.includes(selectedId) : false}
             viewportRef={viewportRef}
             renderBlock={props.renderBlock}
             onSelect={select}
@@ -780,6 +848,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
               block={selected}
               labels={labels}
               canSave={canSave}
+              isSaved={selectedId ? savedIds.includes(selectedId) : false}
               readOnly={readOnly}
               editorSlot={
                 props.renderBlockEditor && selected ? (
@@ -823,7 +892,19 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
 
       {toast && (
         <div className={`ls-toast ${toast.tone === 'error' ? 'is-error' : ''}`} role="status">
-          {toast.text}
+          <span>{toast.text}</span>
+          {toast.action && (
+            <button
+              type="button"
+              className="ls-toast-action"
+              onClick={() => {
+                toast.action?.onClick()
+                setToast(null)
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
     </div>
