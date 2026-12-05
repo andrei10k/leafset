@@ -1,0 +1,77 @@
+/* TipTap inside the inspector. Demo-only styles. */
+
+.tiptap-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tiptap-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fcfaf6;
+}
+
+.tiptap-toolbar button {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+}
+
+.tiptap-toolbar button:hover {
+  background: #efeae2;
+}
+
+.tiptap-toolbar button.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tiptap-spacer {
+  flex: 1;
+}
+
+.tiptap-content {
+  min-height: 150px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: 400 12.5px/1.6 var(--sans);
+  color: var(--ink);
+}
+
+.tiptap-content:focus,
+.tiptap-content:focus-within {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.tiptap-content p {
+  margin: 0 0 8px;
+}
+
+.tiptap-content h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.tiptap-content ul,
+.tiptap-content ol {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}

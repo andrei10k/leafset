@@ -10,6 +10,7 @@ import {
   type TemplateData
 } from '../src'
 import { DataPanel } from './DataPanel'
+import { TipTapBlockEditor } from './TipTapBlockEditor'
 
 const storage = createLocalStorage({ prefix: 'leafset-demo' })
 const initial = templates[0]!
@@ -23,6 +24,7 @@ export function App() {
   const [saved, setSaved] = useState<SavedDocument[]>([])
   const [panel, setPanel] = useState<'data' | 'documents' | null>('data')
   const [actions, setActions] = useState<string[]>([])
+  const [richText, setRichText] = useState(false)
 
   const activeTemplate = useMemo(
     () => templates.find(template => template.id === templateId) ?? initial,
@@ -86,6 +88,14 @@ export function App() {
           </button>
           <button
             type="button"
+            className={richText ? 'is-on' : ''}
+            onClick={() => setRichText(value => !value)}
+            title="Swap the markup textarea for a TipTap editor"
+          >
+            Rich text {richText ? 'on' : 'off'}
+          </button>
+          <button
+            type="button"
             className={panel === 'documents' ? 'is-active' : ''}
             onClick={() => {
               setPanel(panel === 'documents' ? null : 'documents')
@@ -108,6 +118,11 @@ export function App() {
           storage={storage}
           onAction={onAction}
           className="demo-editor"
+          renderBlockEditor={
+            richText
+              ? context => <TipTapBlockEditor key={context.block.id} {...context} />
+              : undefined
+          }
         />
 
         {panel && (

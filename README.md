@@ -166,6 +166,9 @@ In the app: **New block** in the palette footer creates an empty block, the insp
 name it and write its markup, and **Save to library** stores it under the Saved tab. Full
 walkthrough in [docs/blocks.md](docs/blocks.md).
 
+The playground ships a working TipTap integration behind the **Rich text** toggle in the header
+(`demo/TipTapBlockEditor.tsx`), including the inline-style normalisation step a WYSIWYG needs.
+
 Any block can render as React instead of HTML:
 
 ```tsx

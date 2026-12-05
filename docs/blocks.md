@@ -24,28 +24,49 @@ applies a change.
 `renderBlockEditor` replaces the inspector's markup textarea with your editor. You get the block,
 a live `onChange` (no history entry), `onCommit` (one undo step for the whole edit) and `onClose`.
 
+A complete, runnable TipTap integration lives in the playground:
+
+- `demo/TipTapBlockEditor.tsx`: the editor component, toolbar included.
+- `demo/inlineProse.ts`: the normalisation step described below.
+
 ```tsx
-import { EditorContent, useEditor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import { Leafset, type BlockEditorContext } from 'leafset'
-
-function BlockEditor({ block, onChange, onCommit }: BlockEditorContext) {
-  const editor = useEditor({
-    extensions: [StarterKit],
-    content: block.html ?? '',
-    onUpdate: ({ editor }) => onChange({ html: editor.getHTML() }),
-    onBlur: () => onCommit()
-  })
-
-  return <EditorContent editor={editor} />
-}
-
-<Leafset blocks={blocks} renderBlockEditor={context => <BlockEditor {...context} />} />
+<Leafset
+  blocks={blocks}
+  renderBlockEditor={context => <TipTapBlockEditor key={context.block.id} {...context} />}
+/>
 ```
 
-Swap TipTap for Lexical, TinyMCE, Quill or a plain `<textarea>`; leafset never imports it. The
-same prop works for non-HTML block types, which is how you would edit `block.data` of a custom
-renderer.
+Swap TipTap for Lexical, TinyMCE, Quill or a plain `<textarea>`; leafset never imports it.
+
+### Normalise the output
+
+Rich text editors emit semantic HTML (`<p>`, `<strong>`, `<h2>`). leafset exports blocks exactly
+as stored, with no stylesheet, so unstyled markup arrives in the PDF as browser defaults. Put the
+styling back before it reaches the document:
+
+```ts
+onUpdate: ({ editor }) => onChange({ html: inlineProse(editor.getHTML()) })
+```
+
+`demo/inlineProse.ts` does that for prose tags. For a real stylesheet use `juice`:
+
+```ts
+import juice from 'juice'
+onChange({ html: juice.inlineContent(editor.getHTML(), proseCss) })
+```
+
+Or keep semantic HTML and pass the CSS at export time:
+
+```ts
+serializeDocument(document, { merge, css: proseCss })
+```
+
+### What a rich text editor cannot keep
+
+A schema-based editor re-parses the markup. Flex rows, absolutely positioned insides, tables
+built from divs: all of it collapses into the nearest supported node. Use the rich text editor
+for prose blocks (paragraphs, headings, lists). For tables, pricing boxes and letterheads, keep
+the structured markup and edit the fields through `block.data` with your own controls.
 
 ## In code
 
