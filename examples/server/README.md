@@ -7,7 +7,8 @@ from scratch. SQLite, Postgres or S3 are left as an exercise; the shapes are the
 ## Run it
 
 ```bash
-cd examples/server
+git clone https://github.com/andrei10k/leafset.git
+cd leafset/examples/server
 npm install
 npm start          # http://localhost:8787
 ```

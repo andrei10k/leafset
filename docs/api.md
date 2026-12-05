@@ -193,6 +193,39 @@ POST   {base}/documents         <- { id?, name, document } -> SavedDocument
 DELETE {base}/documents/:id
 ```
 
+Server expectations, in short:
+
+- Ids are generated in the browser. `POST` is an upsert keyed on `id`.
+- `POST` must answer with the stored object; the editor uses the response, not the request.
+- Deletes answer `204`. Any non-2xx becomes `onError(error, operation)` plus a `storage.error`
+  action.
+- Uploads: one raw body, mime type in `content-type`, file name in `x-filename`, answer
+  `{ url, width?, height? }` with an absolute URL.
+- `headers` is a function read on every request, so a token you refresh elsewhere is picked up.
+  `fetchImpl` swaps the transport (ky, a fetch polyfill, a wrapper around your own client) and is
+  the place to retry a `401`. Relative `baseUrl` values are resolved against the page, so
+  same-origin proxies work.
+
+Which methods light up which UI:
+
+| Method | UI |
+| --- | --- |
+| `listBlocks` | Saved tab in the palette |
+| `saveBlock` | Save to library |
+| `deleteBlock` | Bin icon on a saved block |
+| `uploadImage` | Upload image sends the file to you; without it the file is inlined as a data URL |
+| `saveDocument` | `ref.saveDocument()` only |
+| `listDocuments` / `deleteDocument` | Not used by the component; wire them yourself |
+
+`storage` is compared by identity, so build the adapter once (module scope or `useMemo`). A new
+object on each render refetches the saved blocks each time. `listBlocks` failures are reported
+through `onError` and the `storage.error` action, but stay silent in the UI: a backend that is
+down should not shout at the user on load.
+
+Not in the contract: pagination, tenancy, conflict handling, retries, orphan image cleanup, and a
+document list UI. The [README](../README.md#connect-your-backend) explains each and the escape
+hatches.
+
 `createLocalStorage({ prefix?, maxImageBytes? })` keeps everything in `localStorage` and stores
 images as data URLs.
 

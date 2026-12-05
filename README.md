@@ -1,5 +1,7 @@
 # leafset
 
+[![CI](https://github.com/andrei10k/leafset/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andrei10k/leafset/actions/workflows/ci.yml)
+
 Compose print-ready pages from HTML blocks. Design in the browser, export clean HTML,
 print it, or turn it into a PDF.
 
@@ -13,12 +15,33 @@ print it, or turn it into a PDF.
 
 MIT licensed. React 18 or 19.
 
+[Source](https://github.com/andrei10k/leafset) · [API](docs/api.md) · [Blocks](docs/blocks.md) ·
+[PDF](docs/pdf.md) · [Issues](https://github.com/andrei10k/leafset/issues)
+
 ![Leafset editor](docs/editor.jpg)
+
+## How it compares
+
+| If you reached for | What that gives you | What leafset does instead |
+| --- | --- | --- |
+| `@react-pdf/renderer`, `pdfmake` | A PDF assembled from React components or a JS document API | HTML you can print, host, email or hand to any PDF engine. No template DSL beyond markup, and the same document can go through several engines without being rebuilt |
+| Puppeteer, Playwright, Gotenberg, DocRaptor | HTML → PDF | The editor and the print stylesheet that produce that HTML. Renderers are the second half of the job, not a competitor |
+| GrapesJS, ReactPage, Craft.js, Puck | Visual builders for web pages and emails, fluid layout | Paper: millimetre page sizes, absolute positions, real page breaks, `{{page}} of {{pages}}`. Flow layout cannot express a page that has to look identical when printed |
+| Documint, PDFMonkey | Hosted template services: the layout lives in their product and documents come out of their API, usually metered per document | MIT, runs in your app, keeps the layout as JSON you own and serves the HTML from your own server |
+
+What it is not: a rich text editor (plug TipTap or anything else into `renderBlockEditor`), a
+collaborative document, or a CMS. It is the page layer between your data and your PDF pipeline.
 
 ## Install
 
 ```bash
 npm install leafset
+```
+
+Or straight from the repository, if you want unreleased changes:
+
+```bash
+npm install github:andrei10k/leafset
 ```
 
 ```tsx
@@ -112,41 +135,104 @@ The editor does the same from its toolbar: **Print**, **HTML**, **JSON**.
 </table>
 ```
 
-## Saving blocks, images and documents
+## Connect your backend
 
-Pass a `storage` adapter. Every method is optional and the UI hides what you do not provide.
+Everything the editor persists goes through one optional interface. Pass the parts your API
+supports and the matching UI appears; pass nothing and the document still works, it just is not
+persisted anywhere.
+
+| Method | What it switches on |
+| --- | --- |
+| `listBlocks` | The **Saved** tab in the palette |
+| `saveBlock` | **Save to library** on a block |
+| `deleteBlock` | The bin icon on a saved block |
+| `uploadImage` | Sends the picked file to your server. Without it the file is inlined as a data URL |
+| `saveDocument` | `ref.saveDocument('Q1 invoice')` |
+| `listDocuments` / `deleteDocument` | Nothing on their own, call them from your own list |
 
 ```ts
 interface LeafsetStorage {
   listBlocks?(): Promise<BlockDefinition[]>
   saveBlock?(block: BlockDefinition): Promise<BlockDefinition>
   deleteBlock?(id: string): Promise<void>
-  uploadImage?(file: File): Promise<{ url: string }>
+  uploadImage?(file: File): Promise<{ url: string; width?: number; height?: number }>
   listDocuments?(): Promise<SavedDocument[]>
   saveDocument?(input: { id?: string; name: string; document: LeafsetDocument }): Promise<SavedDocument>
   deleteDocument?(id: string): Promise<void>
 }
 ```
 
-Two adapters ship with the package:
+Documents have no built-in browser on purpose: the component owns the page, your app owns the
+list. The playground's **Data → Saved** panel is the pattern to copy, load with `setDocument()`
+and save through the handle.
+
+### The HTTP contract
+
+`createHttpStorage` is a thin adapter over three collections. If your API already looks like this
+you are done; if not, rename the paths or implement the interface by hand.
 
 ```ts
-import { createLocalStorage, createHttpStorage } from 'leafset'
-
-const local = createLocalStorage({ prefix: 'my-app' })       // localStorage, images as data URLs
-const http = createHttpStorage({                             // your API
-  baseUrl: 'https://api.example.com/leafset',
-  headers: () => ({ authorization: `Bearer ${token}` })
+const storage = createHttpStorage({
+  baseUrl: '/api/leafset',                                     // relative works, same origin
+  headers: () => ({ authorization: `Bearer ${getToken()}` }),   // read on every request
+  credentials: 'include'                                        // for cookie sessions
 })
 ```
 
-`examples/server` is a 90-line Express implementation of the HTTP contract, ready to run.
+Build the adapter once, at module scope or in `useMemo`. `storage` is compared by identity, so an
+object created inside the component body makes the editor refetch the saved blocks on every
+render.
 
-Already have an upload endpoint? Skip the adapter and use the callback:
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET {base}/blocks` | – | `BlockDefinition[]` |
+| `POST {base}/blocks` | `BlockDefinition` | the stored block |
+| `DELETE {base}/blocks/:id` | – | `204` |
+| `POST {base}/uploads` | raw file bytes | `{ url }` |
+| `GET {base}/documents` | – | `SavedDocument[]` |
+| `POST {base}/documents` | `{ id?, name, document }` | the stored document |
+| `DELETE {base}/documents/:id` | – | `204` |
+
+What the server has to honour:
+
+- **Client-generated ids.** Blocks and documents are created in the browser with their own `id`.
+  Saving is an upsert on that id, not a create.
+- **Return the stored object.** The editor reads the response, not the request. That is how a
+  server-side rewrite (a CDN image URL, a trimmed name, `updatedAt`) reaches the UI.
+- **Uploads** are a single raw body, mime type in `content-type`, file name in `x-filename`. Answer
+  `{ url, width?, height? }`. Absolute URLs survive export; relative ones break as soon as the
+  HTML leaves your origin.
+- **Errors** are any non-2xx. The body text arrives at `onError(error, operation)` and as a
+  `storage.error` action. `204` means "nothing to say".
+- **CORS** from your app origin, allowing `content-type`, `x-filename` and your auth header.
+- **Whole documents.** `POST /documents` carries the entire JSON; there is no patch endpoint.
+
+`examples/server` is a 137-line Express implementation of exactly this contract, plus `POST /pdf`.
+
+`createLocalStorage({ prefix })` is the other bundled adapter: localStorage, images as data URLs,
+good enough for a demo or a single-user tool.
+
+### When your API does not look like that
+
+- `paths: { blocks: '/v1/block-library', documents: '/v1/quotations' }` renames the collections.
+- `fetchImpl` swaps the transport: `ky`, a fetch polyfill for older runtimes, or a small wrapper
+  around your own client that turns its result into a `Response` and refreshes a token on `401`.
+- `onUploadImage` skips the upload contract completely. Multipart, presigned S3, two-step
+  "create asset then upload", it only has to return a URL:
 
 ```tsx
-<Leafset onUploadImage={async file => ({ url: await myUpload(file) })} />
+<Leafset onUploadImage={async file => ({ url: await uploadToS3(file) })} />
 ```
+
+### What the adapter deliberately does not do
+
+- **No pagination, filtering or tenancy.** `listBlocks` and `listDocuments` return one array. For
+  per-user data put the tenant in `baseUrl` or `paths` and scope it on the server.
+- **No conflict handling.** Last write wins, keyed on `id`.
+- **No retries or token refresh.** A `401` surfaces as an error, wrap `fetchImpl` if you want it
+  to be silent.
+- **No orphan cleanup.** Deleting a block or a document leaves the images it referenced behind.
+- **No document browser.** See the table above.
 
 ## Custom blocks
 
@@ -284,11 +370,16 @@ demo's Slate and Terracotta options exist to prove the tokens are enough for a r
 ## Local development
 
 ```bash
+git clone https://github.com/andrei10k/leafset.git
+cd leafset
 npm install
 npm run dev          # playground on http://localhost:5173
 npm test             # serializer, template engine, document operations
 npm run build        # dist/leafset.js, .cjs, .css, .d.ts
 ```
+
+The playground persists to `localStorage`, so whatever you make there stays in your browser.
+Bugs and ideas: [github.com/andrei10k/leafset/issues](https://github.com/andrei10k/leafset/issues).
 
 Turn the bundled templates into files you can inspect:
 
