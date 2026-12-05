@@ -61,6 +61,14 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '') || 'document'
 
+/** Fit the page inside the viewport on both axes: a wide window must not push
+ *  the bottom of the page out of sight. */
+const fitScale = (viewport: HTMLElement, size: { widthPx: number; heightPx: number }) =>
+  Math.min(
+    Math.max(320, viewport.clientWidth - 96) / size.widthPx,
+    Math.max(240, viewport.clientHeight - 88) / size.heightPx
+  )
+
 export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(props, ref) {
   const labels = { ...defaultLabels, ...props.labels }
   const readOnly = Boolean(props.readOnly)
@@ -220,8 +228,8 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     setAutoFit(true)
     const viewport = viewportRef.current
     if (!viewport) return
-    applyZoom(Math.max(320, viewport.clientWidth - 96) / size.widthPx)
-  }, [applyZoom, size.widthPx])
+    applyZoom(fitScale(viewport, { widthPx: size.widthPx, heightPx: size.heightPx }))
+  }, [applyZoom, size.widthPx, size.heightPx])
 
   // Keep the page fitted while the panel is resized, until the user zooms.
   useEffect(() => {
@@ -229,13 +237,13 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
     const viewport = viewportRef.current
     if (!viewport) return
     const fit = () => {
-      applyZoom(Math.max(320, viewport.clientWidth - 96) / size.widthPx, true)
+      applyZoom(fitScale(viewport, { widthPx: size.widthPx, heightPx: size.heightPx }), true)
     }
     fit()
     const observer = new ResizeObserver(fit)
     observer.observe(viewport)
     return () => observer.disconnect()
-  }, [autoFit, props.zoom, size.widthPx, applyZoom])
+  }, [autoFit, props.zoom, size.widthPx, size.heightPx, applyZoom])
 
   // ---------------------------------------------------------------- mutations
   const applyDocument = useCallback(

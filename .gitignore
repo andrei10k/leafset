@@ -5,3 +5,4 @@ dist
 .vite
 out
 examples/server/data
+scripts/demo/out

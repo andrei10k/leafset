@@ -20,6 +20,8 @@ MIT licensed. React 18 or 19.
 
 ![Leafset editor](docs/editor.jpg)
 
+[![Watch the demo](docs/demo.jpg)](docs/demo.mp4) — [2 minute demo](docs/demo.mp4) with narration
+
 ## How it compares
 
 | If you reached for | What that gives you | What leafset does instead |
@@ -387,6 +389,22 @@ Turn the bundled templates into files you can inspect:
 npm run export:samples   # out/*.html
 npm run pdf:samples      # out/*.pdf, rendered with your installed Chrome
 ```
+
+## The demo video
+
+`docs/demo.mp4` is generated, not hand edited: narration first, then a scripted screen
+recording timed against it, then ffmpeg.
+
+```bash
+npx playwright install ffmpeg   # the capture binary Playwright records with
+npm run dev                     # the video drives the playground on :5173
+npm run demo -- --voice "Ava (Premium)" --rate 168
+```
+
+Lines and on-screen actions live in [scripts/demo/scenes.mjs](scripts/demo/scenes.mjs), the
+title cards in [scripts/demo/cards.mjs](scripts/demo/cards.mjs). Narration is macOS `say`, so
+swapping in a human or ElevenLabs recording means replacing the per-scene audio files and
+keeping the same timings.
 
 ## License
 
