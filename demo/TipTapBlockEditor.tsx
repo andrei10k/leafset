@@ -1,15 +1,28 @@
-import { EditorContent, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
+import TextAlign from '@tiptap/extension-text-align'
+import Highlight from '@tiptap/extension-highlight'
+import Image from '@tiptap/extension-image'
 import type { BlockEditorContext } from '../src'
 import { inlineProse } from './inlineProse'
 
 /**
- * A working `renderBlockEditor` implementation.
+ * A working `renderBlockEditor` implementation with a document-sized toolbar.
  * TipTap is a demo dependency only: leafset never imports it.
  */
 export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorContext) {
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [
+      StarterKit.configure({ link: { openOnClick: false } }),
+      TextStyle,
+      FontFamily,
+      FontSize,
+      Color,
+      Highlight.configure({ multicolor: false }),
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Image
+    ],
     content: block.html ?? '',
     editorProps: { attributes: { class: 'tiptap-content', spellcheck: 'false' } },
     onUpdate: ({ editor }) => onChange({ html: inlineProse(editor.getHTML()) }),
@@ -21,45 +34,228 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
   return (
     <div className="tiptap-shell">
       <div className="tiptap-toolbar" role="toolbar" aria-label="Formatting">
-        <Tool active={editor.isActive('bold')} title="Bold" onClick={() => editor.chain().focus().toggleBold().run()}>
-          <strong>B</strong>
-        </Tool>
-        <Tool active={editor.isActive('italic')} title="Italic" onClick={() => editor.chain().focus().toggleItalic().run()}>
-          <em>I</em>
-        </Tool>
-        <Tool
-          active={editor.isActive('heading', { level: 2 })}
-          title="Heading"
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        >
-          H2
-        </Tool>
-        <Tool
-          active={editor.isActive('bulletList')}
-          title="Bullet list"
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-        >
-          ••
-        </Tool>
-        <Tool
-          active={editor.isActive('orderedList')}
-          title="Numbered list"
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        >
-          1.
-        </Tool>
-        <span className="tiptap-spacer" />
-        <Tool title="Undo" onClick={() => editor.chain().focus().undo().run()}>
-          ↶
-        </Tool>
-        <Tool title="Finish editing" onClick={onCommit}>
-          Done
-        </Tool>
+        <div className="tiptap-group">
+          <select
+            aria-label="Block type"
+            value={blockType(editor)}
+            onChange={event => setBlockType(editor, event.target.value)}
+          >
+            <option value="paragraph">Paragraph</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+            <option value="blockquote">Quote</option>
+            <option value="codeBlock">Code</option>
+          </select>
+        </div>
+
+        <div className="tiptap-group">
+          <Tool
+            active={editor.isActive('bold')}
+            title="Bold"
+            onClick={() => editor.chain().focus().toggleBold().run()}
+          >
+            <strong>B</strong>
+          </Tool>
+          <Tool
+            active={editor.isActive('italic')}
+            title="Italic"
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+          >
+            <em>I</em>
+          </Tool>
+          <Tool
+            active={editor.isActive('underline')}
+            title="Underline"
+            onClick={() => editor.chain().focus().toggleUnderline().run()}
+          >
+            <span style={{ textDecoration: 'underline' }}>U</span>
+          </Tool>
+          <Tool
+            active={editor.isActive('strike')}
+            title="Strikethrough"
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+          >
+            <span style={{ textDecoration: 'line-through' }}>S</span>
+          </Tool>
+          <Tool
+            active={editor.isActive('code')}
+            title="Inline code"
+            onClick={() => editor.chain().focus().toggleCode().run()}
+          >
+            {'</>'}
+          </Tool>
+        </div>
+
+        <div className="tiptap-group">
+          <Tool
+            active={editor.isActive('bulletList')}
+            title="Bullet list"
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+          >
+            ••
+          </Tool>
+          <Tool
+            active={editor.isActive('orderedList')}
+            title="Numbered list"
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          >
+            1.
+          </Tool>
+          <Tool
+            active={editor.isActive('link')}
+            title="Link"
+            onClick={() => {
+              const href = window.prompt('Link URL', editor.getAttributes('link').href ?? '')
+              if (href === null) return
+              const chain = editor.chain().focus()
+              if (href === '') chain.unsetLink().run()
+              else chain.setLink({ href }).run()
+            }}
+          >
+            🔗
+          </Tool>
+          <Tool title="Horizontal rule" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+            ―
+          </Tool>
+          <Tool
+            title="Image from URL"
+            onClick={() => {
+              const src = window.prompt('Image URL')
+              if (src) editor.chain().focus().setImage({ src }).run()
+            }}
+          >
+            ▣
+          </Tool>
+        </div>
+
+        <div className="tiptap-group">
+          <select
+            aria-label="Font family"
+            value={editor.getAttributes('textStyle').fontFamily ?? ''}
+            onChange={event => {
+              const family = event.target.value
+              const chain = editor.chain().focus()
+              if (family) chain.setFontFamily(family).run()
+              else chain.unsetFontFamily().run()
+            }}
+          >
+            <option value="">Font</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Times New Roman', serif">Times</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="'Courier New', monospace">Courier</option>
+          </select>
+
+          <select
+            aria-label="Font size"
+            value={editor.getAttributes('textStyle').fontSize ?? ''}
+            onChange={event => {
+              const size = event.target.value
+              const chain = editor.chain().focus()
+              if (size) chain.setFontSize(size).run()
+              else chain.unsetFontSize().run()
+            }}
+          >
+            <option value="">Size</option>
+            {[
+              '10px',
+              '11px',
+              '12px',
+              '13px',
+              '14px',
+              '16px',
+              '18px',
+              '20px',
+              '24px',
+              '28px',
+              '32px'
+            ].map(size => (
+              <option key={size} value={size}>
+                {size.replace('px', '')}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="color"
+            className="tiptap-color"
+            title="Text colour"
+            aria-label="Text colour"
+            value={editor.getAttributes('textStyle').color ?? '#1b1917'}
+            onChange={event => editor.chain().focus().setColor(event.target.value).run()}
+          />
+          <Tool
+            active={editor.isActive('highlight')}
+            title="Highlight"
+            onClick={() => editor.chain().focus().toggleHighlight({ color: '#FBEEE5' }).run()}
+          >
+            ▮
+          </Tool>
+        </div>
+
+        <div className="tiptap-group">
+          <Tool
+            active={editor.isActive({ textAlign: 'left' })}
+            title="Align left"
+            onClick={() => editor.chain().focus().setTextAlign('left').run()}
+          >
+            ⇤
+          </Tool>
+          <Tool
+            active={editor.isActive({ textAlign: 'center' })}
+            title="Align centre"
+            onClick={() => editor.chain().focus().setTextAlign('center').run()}
+          >
+            ⇔
+          </Tool>
+          <Tool
+            active={editor.isActive({ textAlign: 'right' })}
+            title="Align right"
+            onClick={() => editor.chain().focus().setTextAlign('right').run()}
+          >
+            ⇥
+          </Tool>
+          <Tool
+            title="Clear formatting"
+            onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+          >
+            ⌫
+          </Tool>
+        </div>
+
+        <div className="tiptap-group is-end">
+          <Tool title="Undo" onClick={() => editor.chain().focus().undo().run()}>
+            ↶
+          </Tool>
+          <Tool title="Finish editing" onClick={onCommit}>
+            Done
+          </Tool>
+        </div>
       </div>
 
       <EditorContent editor={editor} />
     </div>
   )
+}
+
+function blockType(editor: Editor): string {
+  if (editor.isActive('heading', { level: 1 })) return 'h1'
+  if (editor.isActive('heading', { level: 2 })) return 'h2'
+  if (editor.isActive('heading', { level: 3 })) return 'h3'
+  if (editor.isActive('blockquote')) return 'blockquote'
+  if (editor.isActive('codeBlock')) return 'codeBlock'
+  return 'paragraph'
+}
+
+function setBlockType(editor: Editor, value: string): void {
+  const chain = editor.chain().focus()
+  if (value === 'paragraph') chain.setParagraph().run()
+  else if (value === 'blockquote') chain.toggleBlockquote().run()
+  else if (value === 'codeBlock') chain.toggleCodeBlock().run()
+  else chain.toggleHeading({ level: Number(value.replace('h', '')) as 1 | 2 | 3 }).run()
 }
 
 interface ToolProps {

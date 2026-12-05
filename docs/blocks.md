@@ -26,8 +26,22 @@ a live `onChange` (no history entry), `onCommit` (one undo step for the whole ed
 
 A complete, runnable TipTap integration lives in the playground:
 
-- `demo/TipTapBlockEditor.tsx`: the editor component, toolbar included.
+- `demo/TipTapBlockEditor.tsx`: the editor component, with a document-sized toolbar.
 - `demo/inlineProse.ts`: the normalisation step described below.
+
+StarterKit alone already registers bold, italic, underline, strike, inline code, code block,
+blockquote, headings 1-6, bullet and ordered lists, links, horizontal rules and undo/redo.
+The demo adds four small extensions for typography and media:
+
+| Package | Adds |
+| --- | --- |
+| `@tiptap/extension-text-style` | `TextStyle`, `FontFamily`, `FontSize`, `Color` |
+| `@tiptap/extension-text-align` | left / centre / right / justify |
+| `@tiptap/extension-highlight` | background highlight |
+| `@tiptap/extension-image` | inline images |
+
+Tables need `@tiptap/extension-table` plus its row, cell and header parts; they are not in the
+demo because a document table is better built as a leafset block (see below).
 
 ```tsx
 <Leafset

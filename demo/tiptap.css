@@ -1,5 +1,10 @@
 /* TipTap inside the inspector. Demo-only styles. */
 
+/* Give the toolbar room: the inspector is narrow by default. */
+.demo-editor .ls-inspector {
+  width: 352px;
+}
+
 .tiptap-shell {
   display: flex;
   flex-direction: column;
@@ -8,18 +13,34 @@
 
 .tiptap-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: 3px;
+  padding: 4px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fcfaf6;
 }
 
+.tiptap-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-right: 4px;
+  margin-right: 1px;
+  border-right: 1px solid var(--line);
+}
+
+.tiptap-group.is-end {
+  margin-left: auto;
+  border-right: 0;
+  padding-right: 0;
+}
+
 .tiptap-toolbar button {
-  min-width: 28px;
+  min-width: 26px;
   height: 26px;
-  padding: 0 6px;
+  padding: 0 5px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -37,13 +58,35 @@
   color: var(--paper);
 }
 
-.tiptap-spacer {
-  flex: 1;
+.tiptap-toolbar select {
+  height: 26px;
+  max-width: 104px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 11.5px/1 var(--sans);
+  cursor: pointer;
+}
+
+.tiptap-toolbar select:hover {
+  background: #efeae2;
+}
+
+.tiptap-color {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
 }
 
 .tiptap-content {
-  min-height: 150px;
-  max-height: 320px;
+  min-height: 170px;
+  max-height: 340px;
   overflow: auto;
   padding: 10px 11px;
   border: 1px solid var(--line);
@@ -63,15 +106,58 @@
   margin: 0 0 8px;
 }
 
-.tiptap-content h2 {
+.tiptap-content h1,
+.tiptap-content h2,
+.tiptap-content h3 {
   margin: 0 0 8px;
   font-family: var(--serif);
-  font-size: 17px;
   font-weight: 600;
+}
+
+.tiptap-content h1 {
+  font-size: 20px;
+}
+
+.tiptap-content h2 {
+  font-size: 17px;
+}
+
+.tiptap-content h3 {
+  font-size: 14px;
 }
 
 .tiptap-content ul,
 .tiptap-content ol {
   margin: 0 0 8px;
   padding-left: 18px;
+}
+
+.tiptap-content blockquote {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+
+.tiptap-content pre {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #f6f2ec;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+.tiptap-content a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.tiptap-content:empty::before,
+.tiptap-content p.is-editor-empty:first-child::before {
+  content: 'Type here…';
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
 }
