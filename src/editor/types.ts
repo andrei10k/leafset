@@ -180,6 +180,29 @@ export interface LeafsetHandle {
 }
 
 /**
+ * Design tokens. Anything left out keeps the default, so a theme can be as
+ * small as `{ accent: '#1f3a5f' }`.
+ */
+export interface LeafsetTheme {
+  canvas?: string
+  panel?: string
+  surface?: string
+  ink?: string
+  inkSoft?: string
+  muted?: string
+  line?: string
+  lineStrong?: string
+  accent?: string
+  /** Text colour on top of `accent` (primary buttons). */
+  accentInk?: string
+  danger?: string
+  radius?: string
+  radiusSmall?: string
+  font?: string
+  mono?: string
+}
+
+/**
  * Context handed to `renderBlockEditor`. Mount a rich text editor here:
  * `onChange` while typing (live, no history), `onCommit` once when done
  * (one undo step), `onClose` to clear the selection.
@@ -245,6 +268,8 @@ export interface LeafsetProps {
   showToolbar?: boolean
   className?: string
   style?: CSSProperties
+  /** Override the design tokens. Merged under `style`. */
+  theme?: LeafsetTheme
   labels?: Partial<Labels>
   /** Used for exported file names and saved documents. */
   name?: string

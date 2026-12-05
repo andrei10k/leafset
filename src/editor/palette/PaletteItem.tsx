@@ -3,8 +3,7 @@ import type { BlockDefinition } from '../types'
 import { TrashIcon } from '../ui/icons'
 import { cx } from '../ui/utils'
 
-const THUMB_WIDTH = 176
-const THUMB_HEIGHT = 76
+const THUMB_SCALE = 0.19
 
 export interface PaletteItemProps {
   definition: BlockDefinition
@@ -22,8 +21,6 @@ export function PaletteItem(props: PaletteItemProps) {
   })
 
   const width = Math.max(definition.defaultWidth ?? 320, 1)
-  const height = Math.max(definition.defaultHeight ?? 140, 1)
-  const scale = Math.min(THUMB_WIDTH / width, THUMB_HEIGHT / height, 1)
 
   return (
     <div
@@ -44,7 +41,7 @@ export function PaletteItem(props: PaletteItemProps) {
         {definition.html ? (
           <span
             className="ls-thumb-scaled"
-            style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+            style={{ width, transform: `scale(${THUMB_SCALE})` }}
             dangerouslySetInnerHTML={{ __html: definition.html }}
           />
         ) : (

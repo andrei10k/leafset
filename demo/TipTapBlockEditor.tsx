@@ -6,6 +6,23 @@ import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
 import type { BlockEditorContext } from '../src'
 import { inlineProse } from './inlineProse'
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  BulletList,
+  Code,
+  Eraser,
+  Italic,
+  Link,
+  OrderedList,
+  Picture,
+  Rule,
+  Strike,
+  Underline,
+  Undo
+} from './icons'
 
 /**
  * A working `renderBlockEditor` implementation with a document-sized toolbar.
@@ -40,50 +57,38 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
             value={blockType(editor)}
             onChange={event => setBlockType(editor, event.target.value)}
           >
-            <option value="paragraph">Paragraph</option>
-            <option value="h1">Heading 1</option>
-            <option value="h2">Heading 2</option>
-            <option value="h3">Heading 3</option>
+            <option value="paragraph">Body</option>
+            <option value="h1">Title</option>
+            <option value="h2">Heading</option>
+            <option value="h3">Subheading</option>
             <option value="blockquote">Quote</option>
             <option value="codeBlock">Code</option>
           </select>
         </div>
 
         <div className="tiptap-group">
-          <Tool
-            active={editor.isActive('bold')}
-            title="Bold"
-            onClick={() => editor.chain().focus().toggleBold().run()}
-          >
-            <strong>B</strong>
+          <Tool active={editor.isActive('bold')} title="Bold" onClick={() => editor.chain().focus().toggleBold().run()}>
+            <Bold />
           </Tool>
-          <Tool
-            active={editor.isActive('italic')}
-            title="Italic"
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-          >
-            <em>I</em>
+          <Tool active={editor.isActive('italic')} title="Italic" onClick={() => editor.chain().focus().toggleItalic().run()}>
+            <Italic />
           </Tool>
           <Tool
             active={editor.isActive('underline')}
             title="Underline"
             onClick={() => editor.chain().focus().toggleUnderline().run()}
           >
-            <span style={{ textDecoration: 'underline' }}>U</span>
+            <Underline />
           </Tool>
           <Tool
             active={editor.isActive('strike')}
             title="Strikethrough"
             onClick={() => editor.chain().focus().toggleStrike().run()}
           >
-            <span style={{ textDecoration: 'line-through' }}>S</span>
+            <Strike />
           </Tool>
-          <Tool
-            active={editor.isActive('code')}
-            title="Inline code"
-            onClick={() => editor.chain().focus().toggleCode().run()}
-          >
-            {'</>'}
+          <Tool active={editor.isActive('code')} title="Inline code" onClick={() => editor.chain().focus().toggleCode().run()}>
+            <Code />
           </Tool>
         </div>
 
@@ -93,14 +98,14 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
             title="Bullet list"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
           >
-            ••
+            <BulletList />
           </Tool>
           <Tool
             active={editor.isActive('orderedList')}
             title="Numbered list"
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
           >
-            1.
+            <OrderedList />
           </Tool>
           <Tool
             active={editor.isActive('link')}
@@ -113,10 +118,10 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
               else chain.setLink({ href }).run()
             }}
           >
-            🔗
+            <Link />
           </Tool>
-          <Tool title="Horizontal rule" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-            ―
+          <Tool title="Divider" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+            <Rule />
           </Tool>
           <Tool
             title="Image from URL"
@@ -125,7 +130,7 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
               if (src) editor.chain().focus().setImage({ src }).run()
             }}
           >
-            ▣
+            <Picture />
           </Tool>
         </div>
 
@@ -179,20 +184,20 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
             ))}
           </select>
 
-          <input
-            type="color"
-            className="tiptap-color"
-            title="Text colour"
-            aria-label="Text colour"
-            value={editor.getAttributes('textStyle').color ?? '#1b1917'}
-            onChange={event => editor.chain().focus().setColor(event.target.value).run()}
-          />
+          <label className="tiptap-color" title="Text colour">
+            <input
+              type="color"
+              aria-label="Text colour"
+              value={editor.getAttributes('textStyle').color ?? '#16181a'}
+              onChange={event => editor.chain().focus().setColor(event.target.value).run()}
+            />
+          </label>
           <Tool
             active={editor.isActive('highlight')}
             title="Highlight"
-            onClick={() => editor.chain().focus().toggleHighlight({ color: '#FBEEE5' }).run()}
+            onClick={() => editor.chain().focus().toggleHighlight({ color: '#f6e6d8' }).run()}
           >
-            ▮
+            <span className="tiptap-highlight" aria-hidden="true" />
           </Tool>
         </div>
 
@@ -202,37 +207,34 @@ export function TipTapBlockEditor({ block, onChange, onCommit }: BlockEditorCont
             title="Align left"
             onClick={() => editor.chain().focus().setTextAlign('left').run()}
           >
-            ⇤
+            <AlignLeft />
           </Tool>
           <Tool
             active={editor.isActive({ textAlign: 'center' })}
             title="Align centre"
             onClick={() => editor.chain().focus().setTextAlign('center').run()}
           >
-            ⇔
+            <AlignCenter />
           </Tool>
           <Tool
             active={editor.isActive({ textAlign: 'right' })}
             title="Align right"
             onClick={() => editor.chain().focus().setTextAlign('right').run()}
           >
-            ⇥
+            <AlignRight />
           </Tool>
-          <Tool
-            title="Clear formatting"
-            onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-          >
-            ⌫
+          <Tool title="Clear formatting" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}>
+            <Eraser />
           </Tool>
         </div>
 
         <div className="tiptap-group is-end">
           <Tool title="Undo" onClick={() => editor.chain().focus().undo().run()}>
-            ↶
+            <Undo />
           </Tool>
-          <Tool title="Finish editing" onClick={onCommit}>
+          <button type="button" className="tiptap-done" onClick={onCommit}>
             Done
-          </Tool>
+          </button>
         </div>
       </div>
 

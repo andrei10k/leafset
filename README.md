@@ -233,17 +233,51 @@ ref.current?.saveDocument('Q1 invoice')
 
 ## Theming
 
-Override the CSS variables on `.leafset`:
+The stylesheet is a separate file, imported once:
 
-```css
-.leafset {
-  --ls-accent: #1d4ed8;
-  --ls-canvas: #f6f6f4;
-  --ls-font: 'Inter', system-ui, sans-serif;
-}
+```ts
+import 'leafset/style.css'
 ```
 
-Full list at the top of `src/styles/leafset.css`.
+On top of it you have two layers.
+
+**1. The `theme` prop.** Tokens become CSS custom properties on the root element. Anything you
+leave out keeps the default.
+
+```tsx
+<Leafset theme={{ accent: '#2b5c8a', canvas: '#eaeef1', radius: '2px' }} />
+```
+
+| Token | CSS variable | Default | Used for |
+| --- | --- | --- | --- |
+| `canvas` | `--ls-canvas` | `#ececeb` | area behind the pages |
+| `panel` | `--ls-panel` | `#ffffff` | toolbar, palette, inspector |
+| `surface` | `--ls-surface` | `#f7f7f5` | hover fills |
+| `ink` | `--ls-ink` | `#16181a` | primary text, action bar |
+| `inkSoft` | `--ls-ink-2` | `#3a3e42` | secondary text, icons |
+| `muted` | `--ls-muted` | `#6e7378` | labels, hints |
+| `line` | `--ls-line` | `#e4e5e4` | borders |
+| `lineStrong` | `--ls-line-strong` | `#c7c9c8` | hover borders, handles |
+| `accent` | `--ls-accent` | `#16181a` | selection, guides, primary button |
+| `accentInk` | `--ls-accent-ink` | `#ffffff` | text on `accent` |
+| `danger` | `--ls-danger` | `#b3261e` | destructive actions |
+| `radius` / `radiusSmall` | `--ls-radius` / `--ls-radius-sm` | `6px` / `4px` | corners |
+| `font` / `mono` | `--ls-font` / `--ls-mono` | system stacks | type |
+
+**2. Plain CSS.** Class names are prefixed `ls-` and every rule reads those variables, so a
+`className` plus your own rules covers anything the tokens do not.
+
+`themeToStyle(theme)` returns the same properties as a style object, for a host toolbar that
+should match the editor:
+
+```tsx
+import { themeToStyle } from 'leafset'
+
+<div style={themeToStyle({ accent: '#2b5c8a' })}>…</div>
+```
+
+Skipping the CSS import is also valid: nothing is styled, and you supply the rules yourself. The
+demo's Slate and Terracotta options exist to prove the tokens are enough for a real rebrand.
 
 ## Local development
 

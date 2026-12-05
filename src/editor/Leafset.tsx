@@ -49,6 +49,7 @@ import { Palette, PaletteDragOverlay } from './palette/Palette'
 import { Toolbar } from './toolbar/Toolbar'
 import { Inspector } from './inspector/Inspector'
 import { downloadFile, printHtml } from './print'
+import { themeToStyle } from './theme'
 import { escapeAttribute, fileToDataUrl } from './ui/utils'
 
 const MIN_ZOOM = 0.25
@@ -697,7 +698,7 @@ export const Leafset = forwardRef<LeafsetHandle, LeafsetProps>(function Leafset(
   return (
     <div
       className={['leafset', props.className].filter(Boolean).join(' ')}
-      style={props.style}
+      style={{ ...themeToStyle(props.theme), ...props.style }}
       data-readonly={readOnly || undefined}
     >
       {props.showToolbar !== false && (

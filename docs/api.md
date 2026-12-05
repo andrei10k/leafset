@@ -68,7 +68,8 @@ import {
 | `labels` | `Partial<Labels>` | English | Every visible string, including `pageLabel(index, total)`. |
 | `name` | `string` | `'document'` | File name for exports and saved documents. |
 | `className` | `string` | – | Added to the root `.leafset` element. |
-| `style` | `CSSProperties` | – | Inline styles on the root element. |
+| `style` | `CSSProperties` | – | Inline styles on the root element, applied after `theme`. |
+| `theme` | `LeafsetTheme` | – | Design tokens, mapped to CSS variables. See below. |
 
 ### Callbacks
 
@@ -197,16 +198,23 @@ images as data URLs.
 
 ## CSS variables
 
-| Variable | Default | |
+`theme` sets these on the root element; `style` is applied after it, so inline styles win.
+
+| Variable | Default | Token |
 | --- | --- | --- |
-| `--ls-accent` | `#b4521e` | Selection, focus, guides, primary button |
-| `--ls-canvas` | `#ece9e3` | Canvas background |
-| `--ls-panel` | `#ffffff` | Toolbar, palette, inspector |
-| `--ls-ink` | `#1b1917` | Primary text |
-| `--ls-ink-2` | `#4a443e` | Secondary text |
-| `--ls-muted` | `#857e74` | Labels |
-| `--ls-line` | `#e2ddd4` | Hairlines |
-| `--ls-line-strong` | `#cfc7ba` | Hover borders |
-| `--ls-danger` | `#b42318` | Destructive actions |
-| `--ls-font` | system sans | Chrome typeface |
-| `--ls-mono` | system mono | Numbers, zoom, markup |
+| `--ls-canvas` | `#ececeb` | `canvas` |
+| `--ls-panel` | `#ffffff` | `panel` |
+| `--ls-surface` | `#f7f7f5` | `surface` |
+| `--ls-ink` | `#16181a` | `ink` |
+| `--ls-ink-2` | `#3a3e42` | `inkSoft` |
+| `--ls-muted` | `#6e7378` | `muted` |
+| `--ls-line` | `#e4e5e4` | `line` |
+| `--ls-line-strong` | `#c7c9c8` | `lineStrong` |
+| `--ls-accent` | `#16181a` | `accent` |
+| `--ls-accent-ink` | `#ffffff` | `accentInk` |
+| `--ls-danger` | `#b3261e` | `danger` |
+| `--ls-radius` / `--ls-radius-sm` | `6px` / `4px` | `radius` / `radiusSmall` |
+| `--ls-font` / `--ls-mono` | system stacks | `font` / `mono` |
+
+`themeToStyle(theme)` returns the same properties as a `CSSProperties` object, for markup
+outside the editor that should share the theme.

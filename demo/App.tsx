@@ -6,6 +6,7 @@ import {
   createLocalStorage,
   type LeafsetAction,
   type LeafsetDocument,
+  type LeafsetTheme,
   type SavedDocument,
   type TemplateData
 } from '../src'
@@ -17,14 +18,44 @@ const initial = templates[0]!
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
+const THEMES: Record<string, { label: string; theme?: LeafsetTheme }> = {
+  default: { label: 'Default' },
+  slate: {
+    label: 'Slate',
+    theme: {
+      canvas: '#eaeef1',
+      surface: '#f6f8fa',
+      ink: '#14212b',
+      inkSoft: '#31414d',
+      muted: '#66757f',
+      line: '#dbe2e7',
+      lineStrong: '#b9c5cd',
+      accent: '#2b5c8a',
+      accentInk: '#ffffff'
+    }
+  },
+  terracotta: {
+    label: 'Terracotta',
+    theme: {
+      canvas: '#f1eee8',
+      surface: '#faf7f2',
+      line: '#e6dfd4',
+      lineStrong: '#cec2b0',
+      accent: '#b4521e',
+      accentInk: '#ffffff'
+    }
+  }
+}
+
 export function App() {
   const [templateId, setTemplateId] = useState(initial.id)
   const [document, setDocument] = useState<LeafsetDocument>(() => clone(initial.document))
   const [data, setData] = useState<TemplateData>(() => clone(initial.data))
   const [saved, setSaved] = useState<SavedDocument[]>([])
-  const [panel, setPanel] = useState<'data' | 'documents' | null>('data')
+  const [panel, setPanel] = useState<'data' | 'documents' | null>(null)
   const [actions, setActions] = useState<string[]>([])
   const [richText, setRichText] = useState(false)
+  const [themeName, setThemeName] = useState<keyof typeof THEMES>('default')
 
   const activeTemplate = useMemo(
     () => templates.find(template => template.id === templateId) ?? initial,
@@ -48,23 +79,18 @@ export function App() {
   }
 
   const onAction = (action: LeafsetAction) => {
-    setActions(previous => [action.type, ...previous].slice(0, 6))
+    setActions(previous => [action.type, ...previous].slice(0, 5))
   }
 
   return (
     <div className="demo">
-      <header className="demo-header">
-        <div className="demo-brand">
-          <span className="demo-mark" aria-hidden="true">
-            lf
-          </span>
-          <div>
-            <h1>leafset</h1>
-            <p>Compose print-ready pages from HTML blocks.</p>
-          </div>
+      <header className="demo-bar">
+        <div className="demo-id">
+          <span className="demo-wordmark">leafset</span>
+          <span className="demo-sub">document composer</span>
         </div>
 
-        <nav className="demo-templates" aria-label="Templates">
+        <nav className="demo-tabs" aria-label="Templates">
           {templates.map(template => (
             <button
               key={template.id}
@@ -78,21 +104,33 @@ export function App() {
           ))}
         </nav>
 
-        <div className="demo-actions">
+        <div className="demo-controls">
+          <select
+            aria-label="Theme"
+            value={themeName}
+            onChange={event => setThemeName(event.target.value as keyof typeof THEMES)}
+          >
+            {Object.entries(THEMES).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className={richText ? 'is-on' : ''}
+            aria-pressed={richText}
+            onClick={() => setRichText(value => !value)}
+            title="Swap the markup textarea for a TipTap editor"
+          >
+            Rich text
+          </button>
           <button
             type="button"
             className={panel === 'data' ? 'is-active' : ''}
             onClick={() => setPanel(panel === 'data' ? null : 'data')}
           >
-            Merge data
-          </button>
-          <button
-            type="button"
-            className={richText ? 'is-on' : ''}
-            onClick={() => setRichText(value => !value)}
-            title="Swap the markup textarea for a TipTap editor"
-          >
-            Rich text {richText ? 'on' : 'off'}
+            Data
           </button>
           <button
             type="button"
@@ -116,6 +154,7 @@ export function App() {
           blocks={presetBlocks}
           merge={data}
           storage={storage}
+          theme={THEMES[themeName]?.theme}
           onAction={onAction}
           className="demo-editor"
           renderBlockEditor={
@@ -151,9 +190,9 @@ export function App() {
       </main>
 
       <footer className="demo-footer">
-        <span>Drag from the palette, click a block to resize it, edit its markup in the inspector.</span>
+        <span>Drag from the palette. Click a block to move, resize or edit it.</span>
         <span className="demo-events">
-          {actions.length > 0 ? actions.join(' · ') : 'onAction stream idle'}
+          {actions.length > 0 ? actions.join(' / ') : 'no actions yet'}
         </span>
       </footer>
     </div>
