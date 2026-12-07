@@ -25,6 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:site
+      # The package marks JS as side-effect free, so the demo has to import the
+      # stylesheet explicitly. Without this check a build with no editor CSS
+      # deploys happily and looks broken.
+      - name: Check the editor stylesheet is in the bundle
+        run: grep -q "ls-block" site/assets/*.css
       - uses: actions/configure-pages@v5
         with:
           # Creates the Pages site on the first run instead of failing until
