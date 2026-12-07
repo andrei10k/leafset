@@ -1,6 +1,7 @@
 # leafset
 
 [![CI](https://github.com/andrei10k/leafset/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andrei10k/leafset/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@andrei10k/leafset.svg)](https://www.npmjs.com/package/@andrei10k/leafset)
 
 Compose print-ready pages from HTML blocks. Design in the browser, export clean HTML,
 print it, or turn it into a PDF.
@@ -18,9 +19,9 @@ print it, or turn it into a PDF.
 
 MIT licensed. React 18 or 19.
 
-[Live demo](https://andrei10k.github.io/leafset/) · [Source](https://github.com/andrei10k/leafset)
-· [API](docs/api.md) · [Blocks](docs/blocks.md) · [PDF](docs/pdf.md) ·
-[Issues](https://github.com/andrei10k/leafset/issues)
+[Live demo](https://andrei10k.github.io/leafset/) · [npm](https://www.npmjs.com/package/@andrei10k/leafset)
+· [Source](https://github.com/andrei10k/leafset) · [API](docs/api.md) · [Blocks](docs/blocks.md) ·
+[PDF](docs/pdf.md) · [Issues](https://github.com/andrei10k/leafset/issues)
 
 [![Two minute demo with narration](https://github.com/andrei10k/leafset/releases/download/demo-video/demo.jpg)](https://github.com/andrei10k/leafset/releases/download/demo-video/demo.mp4)
 
@@ -42,6 +43,9 @@ page layer between your data and your PDF pipeline.
 ```bash
 npm install @andrei10k/leafset
 ```
+
+The package is scoped because npm treats the bare name as too close to `leaflet`. The import and
+the stylesheet path carry the scope; the component is still `Leafset`.
 
 Or straight from the repository, if you want unreleased changes:
 
