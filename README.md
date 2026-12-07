@@ -19,9 +19,9 @@ MIT licensed. React 18 or 19.
 · [API](docs/api.md) · [Blocks](docs/blocks.md) · [PDF](docs/pdf.md) ·
 [Issues](https://github.com/andrei10k/leafset/issues)
 
-![Leafset editor](docs/editor.jpg)
+<video src="docs/demo.mp4" poster="docs/demo.jpg" controls playsinline preload="metadata"></video>
 
-[![Watch the demo](docs/demo.jpg)](docs/demo.mp4) — [2 minute demo](docs/demo.mp4) with narration
+[Two minute demo with narration](docs/demo.mp4) · [editor screenshot](docs/editor.jpg)
 
 ## How it compares
 
@@ -409,28 +409,6 @@ Turn the bundled templates into files you can inspect:
 npm run export:samples   # out/*.html
 npm run pdf:samples      # out/*.pdf, rendered with your installed Chrome
 ```
-
-## The demo video
-
-`docs/demo.mp4` is generated, not hand edited: narration first, then a scripted screen
-recording timed against it, then ffmpeg.
-
-```bash
-npx playwright install ffmpeg    # the capture binary Playwright records with
-uv tool install edge-tts         # neural narration, no API key
-npm run dev                      # the video drives the playground on :5173
-npm run demo
-```
-
-The voice is Microsoft's `en-US-AvaNeural` through `edge-tts`. `--voice en-US-AndrewNeural`
-gives the male read, `--rate=-8%` slows it down, `--tts say` falls back to macOS speech
-offline. Scenes are measured from the real audio, so the video re-times itself around any
-change of voice.
-
-Lines and on-screen actions live in [scripts/demo/scenes.mjs](scripts/demo/scenes.mjs), the
-title cards in [scripts/demo/cards.mjs](scripts/demo/cards.mjs). To use a human recording,
-drop `s0.wav` … `s11.wav` (or `.mp3`, `.m4a`, `.aiff`) into a folder and pass
-`--audio-dir ./takes`: any scene with a file uses it and keeps the same timing pipeline.
 
 ## License
 
