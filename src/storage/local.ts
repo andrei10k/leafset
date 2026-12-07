@@ -20,8 +20,16 @@ const read = <T,>(key: string, fallback: T): T => {
 const write = (key: string, value: unknown): void => {
   try {
     localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    /* quota exceeded: the caller can surface it through saveBlock */
+  } catch (error) {
+    // A silent failure here would show "saved" and lose the data on reload.
+    const full =
+      error instanceof DOMException &&
+      (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    throw full
+      ? new Error(
+          'Browser storage is full. Delete a saved block or document, or keep images out of the library.'
+        )
+      : error
   }
 }
 
