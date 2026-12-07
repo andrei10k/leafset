@@ -19,7 +19,9 @@ MIT licensed. React 18 or 19.
 · [API](docs/api.md) · [Blocks](docs/blocks.md) · [PDF](docs/pdf.md) ·
 [Issues](https://github.com/andrei10k/leafset/issues)
 
-<!-- Demo video: drag docs/demo.mp4 in here from the GitHub editor, it becomes an inline <video> attachment. -->
+<video src="https://github.com/andrei10k/leafset/releases/download/demo-video/demo.mp4" poster="https://github.com/andrei10k/leafset/releases/download/demo-video/demo.jpg" controls playsinline preload="metadata"></video>
+
+[Two minute demo with narration](https://github.com/andrei10k/leafset/releases/download/demo-video/demo.mp4)
 
 ## How it compares
 
