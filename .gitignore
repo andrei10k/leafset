@@ -6,4 +6,9 @@ site
 .vite
 out
 examples/server/data
-scripts/demo/out
+
+# Demo video: generated locally, published as a GitHub attachment instead of
+# a repository file.
+docs/demo.*
+scripts/demo-video.mjs
+scripts/demo/
