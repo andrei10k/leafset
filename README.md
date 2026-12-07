@@ -12,6 +12,9 @@ print it, or turn it into a PDF.
   editor chrome, no framework classes, no scripts. Print it or feed it to any HTML-to-PDF engine.
 - **Everything is a prop.** Document, selection, zoom, saved blocks, and a callback for every
   action, so it can be wired to any backend.
+- **Bring your own editor.** The block inspector is a slot: `renderBlockEditor` hands you the block
+  and four callbacks, and you render TipTap, Lexical, Slate, Quill or a plain form in place of the
+  markup textarea.
 
 MIT licensed. React 18 or 19.
 
@@ -30,8 +33,9 @@ MIT licensed. React 18 or 19.
 | GrapesJS, ReactPage, Craft.js, Puck | Visual builders for web pages and emails, fluid layout | Paper: millimetre page sizes, absolute positions, real page breaks, `{{page}} of {{pages}}`. Flow layout cannot express a page that has to look identical when printed |
 | Documint, PDFMonkey | Hosted template services: the layout lives in their product and documents come out of their API, usually metered per document | MIT, runs in your app, keeps the layout as JSON you own and serves the HTML from your own server |
 
-What it is not: a rich text editor (plug TipTap or anything else into `renderBlockEditor`), a
-collaborative document, or a CMS. It is the page layer between your data and your PDF pipeline.
+What it is not: a rich text editor (it gives you the slot and you keep the editor you already use,
+see [Bring your own editor](#bring-your-own-editor)), a collaborative document, or a CMS. It is the
+page layer between your data and your PDF pipeline.
 
 ## Install
 
@@ -253,8 +257,54 @@ In the app: **New block** in the palette footer creates an empty block, the insp
 name it and write its markup, and **Save to library** stores it under the Saved tab. Full
 walkthrough in [docs/blocks.md](docs/blocks.md).
 
-The playground ships a working TipTap integration behind the **Rich text** toggle in the header
-(`demo/TipTapBlockEditor.tsx`), including the inline-style normalisation step a WYSIWYG needs.
+## Bring your own editor
+
+Leafset ships a markup textarea for authoring block HTML, not a rich text editor. `renderBlockEditor`
+replaces that panel with yours, and everything around it stays: palette, canvas, snapping, history,
+export.
+
+```tsx
+<Leafset
+  blocks={blocks}
+  renderBlockEditor={({ block, onChange, onCommit, onClose }) => (
+    <MyEditor
+      value={block.html ?? ''}
+      onChange={html => onChange({ html })}
+      onBlur={onCommit}
+      onDone={onClose}
+    />
+  )}
+/>
+```
+
+The slot receives:
+
+| | |
+| --- | --- |
+| `block` | the selected block: `html`, `data`, `type`, geometry |
+| `pageIndex` | which page it sits on |
+| `onChange(patch)` | write a change, e.g. `onChange({ html })`. The first call opens one history step, so a burst of keystrokes undoes in one go |
+| `onCommit()` | close that step: on blur, on **Done**, or after your own debounce |
+| `onClose()` | clear the selection and close the panel |
+
+Whatever renders there is a React node, so any editor works: TipTap, Lexical, Slate, Quill,
+ProseMirror, CodeMirror for hand-written HTML, or three inputs and a textarea.
+
+The playground's **Rich text** toggle is a working integration: `demo/TipTapBlockEditor.tsx` wires
+TipTap to those four callbacks, toolbar included, and `demo/inlineProse.ts` normalises what it
+emits. Press it in the [live demo](https://andrei10k.github.io/leafset/) and edit any block.
+
+Two things to know before you plug one in:
+
+- **A WYSIWYG emits semantic HTML** (`<p>`, `<h2>`, `<strong>`), while blocks are built from inline
+  styles so the page looks identical in the editor, in the exported file and in every PDF engine.
+  Convert on the way back, the way `inlineProse` does, or the export loses its typography.
+- **Keep it for prose.** A rich text editor re-parses its content, so a block that is a flex row or an
+  absolutely positioned composition collapses the moment it round-trips. Custom `type` blocks are
+  better served by `renderBlock` plus a form of your own fields.
+
+The extension list, the normalisation step in detail and the table caveat live in
+[docs/blocks.md](docs/blocks.md#bring-your-own-wysiwyg).
 
 Any block can render as React instead of HTML:
 
@@ -282,7 +332,7 @@ Full reference with types and defaults: [docs/api.md](docs/api.md).
 | `onDocumentCommit` | `(document) => void` | – | After a gesture or edit completes |
 | `blocks` | `BlockDefinition[]` | `[]` | Palette entries |
 | `renderBlock` | `(block, ctx) => ReactNode` | – | Custom renderers by `type` |
-| `renderBlockEditor` | `(ctx) => ReactNode` | – | Use your own editor for block markup |
+| `renderBlockEditor` | `(ctx) => ReactNode` | – | Your editor for block markup: TipTap, Lexical, Slate, any React node |
 | `merge` | `Record<string, unknown>` | `{}` | Values for `{{fields}}`, in preview and print |
 | `storage` | `LeafsetStorage` | – | Blocks, uploads, documents |
 | `selection` / `onSelectionChange` | `string \| null` | – | Controlled selection |
