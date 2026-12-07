@@ -14,7 +14,7 @@ That file is the contract. Feed it to whichever renderer fits your stack.
 print dialog and can pick **Save as PDF**. No dependencies, no server, exact fidelity.
 
 ```ts
-import { printHtml } from 'leafset'
+import { printHtml } from '@andrei10k/leafset'
 
 await printHtml(serializeDocument(document, { merge }), { title: 'Invoice' })
 ```

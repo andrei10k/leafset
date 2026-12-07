@@ -40,7 +40,7 @@ page layer between your data and your PDF pipeline.
 ## Install
 
 ```bash
-npm install leafset
+npm install @andrei10k/leafset
 ```
 
 Or straight from the repository, if you want unreleased changes:
@@ -50,8 +50,8 @@ npm install github:andrei10k/leafset
 ```
 
 ```tsx
-import { Leafset, blocks } from 'leafset'
-import 'leafset/style.css'
+import { Leafset, blocks } from '@andrei10k/leafset'
+import '@andrei10k/leafset/style.css'
 
 export function Editor() {
   return (
@@ -93,7 +93,7 @@ interface Block {
 ## A document in ten lines
 
 ```tsx
-import { createDocument, createPage, uid } from 'leafset'
+import { createDocument, createPage, uid } from '@andrei10k/leafset'
 
 const document = createDocument('letter')
 document.pages[0].blocks.push({
@@ -108,7 +108,7 @@ document.pages[0].blocks.push({
 ## Export and print
 
 ```ts
-import { serializeDocument, printHtml } from 'leafset'
+import { serializeDocument, printHtml } from '@andrei10k/leafset'
 
 const html = serializeDocument(document, { merge: { 'client-name': 'Avery' } })
 
@@ -375,7 +375,7 @@ ref.current?.saveDocument('Q1 invoice')
 The stylesheet is a separate file, imported once:
 
 ```ts
-import 'leafset/style.css'
+import '@andrei10k/leafset/style.css'
 ```
 
 On top of it you have two layers.
@@ -410,7 +410,7 @@ leave out keeps the default.
 should match the editor:
 
 ```tsx
-import { themeToStyle } from 'leafset'
+import { themeToStyle } from '@andrei10k/leafset'
 
 <div style={themeToStyle({ accent: '#2b5c8a' })}>…</div>
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "leafset",
+  "name": "@andrei10k/leafset",
   "version": "0.1.0",
   "description": "Compose print-ready pages from HTML blocks. Design in the browser, export clean HTML, print it or turn it into a PDF.",
   "license": "MIT",
@@ -26,10 +26,13 @@
   ],
   "files": [
     "dist",
-    "docs",
+    "docs/*.md",
     "README.md",
     "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/leafset.cjs",
   "module": "./dist/leafset.js",
   "types": "./dist/index.d.ts",

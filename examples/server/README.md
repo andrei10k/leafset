@@ -22,7 +22,7 @@ npx playwright install chromium
 ## Point the editor at it
 
 ```tsx
-import { Leafset, blocks, createHttpStorage } from 'leafset'
+import { Leafset, blocks, createHttpStorage } from '@andrei10k/leafset'
 
 const storage = createHttpStorage({ baseUrl: 'http://localhost:8787' })
 

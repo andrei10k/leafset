@@ -12,7 +12,7 @@ import {
   blocks, templates,          // built-in palettes and example documents
   createDocument, createPage, uid,
   PAGE_SIZES, resolvePageSize, mmToPx, pxToMm
-} from 'leafset'
+} from '@andrei10k/leafset'
 ```
 
 ## `<Leafset />`

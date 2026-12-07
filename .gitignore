@@ -12,3 +12,6 @@ examples/server/data
 docs/demo.*
 scripts/demo-video.mjs
 scripts/demo/
+
+# npm pack output
+*.tgz
