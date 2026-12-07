@@ -147,6 +147,24 @@ body {
   color: var(--ink);
 }
 
+.demo-controls .demo-repo {
+  height: 26px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--muted);
+  font: 500 11.5px/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.demo-controls .demo-repo:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
 /* ------------------------------------------------------------------ main */
 
 .demo-main {
@@ -349,4 +367,9 @@ body {
     left: 12px;
     width: auto;
   }
+}
+.demo-editor-loading {
+  padding: 28px;
+  color: var(--muted);
+  font: 400 12px/1.5 var(--sans);
 }

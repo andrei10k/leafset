@@ -76,7 +76,7 @@ export function createLocalStorage(options: LocalStorageOptions = {}): LeafsetSt
             maxImageBytes /
             1024 /
             1024
-          ).toFixed(0)} MB. Connect a storage adapter that uploads to your server.`
+          ).toFixed(1)} MB. Connect a storage adapter that uploads to your server.`
         )
       }
       return { url: await readAsDataUrl(file), size: file.size }

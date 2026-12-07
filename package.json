@@ -48,6 +48,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/fix-types.mjs",
+    "build:site": "vite build --config vite.config.site.ts",
+    "preview:site": "vite preview --config vite.config.site.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "export:samples": "npm run build && node scripts/export-samples.mjs",

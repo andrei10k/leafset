@@ -15,8 +15,9 @@ print it, or turn it into a PDF.
 
 MIT licensed. React 18 or 19.
 
-[Source](https://github.com/andrei10k/leafset) · [API](docs/api.md) · [Blocks](docs/blocks.md) ·
-[PDF](docs/pdf.md) · [Issues](https://github.com/andrei10k/leafset/issues)
+[Live demo](https://andrei10k.github.io/leafset/) · [Source](https://github.com/andrei10k/leafset)
+· [API](docs/api.md) · [Blocks](docs/blocks.md) · [PDF](docs/pdf.md) ·
+[Issues](https://github.com/andrei10k/leafset/issues)
 
 ![Leafset editor](docs/editor.jpg)
 
@@ -382,6 +383,25 @@ npm run build        # dist/leafset.js, .cjs, .css, .d.ts
 
 The playground persists to `localStorage`, so whatever you make there stays in your browser.
 Bugs and ideas: [github.com/andrei10k/leafset/issues](https://github.com/andrei10k/leafset/issues).
+
+## The playground site
+
+`index.html` plus `demo/` build to a static site, which is what runs at
+[andrei10k.github.io/leafset](https://andrei10k.github.io/leafset/):
+
+```bash
+npm run build:site     # site/
+npm run preview:site   # http://localhost:4173/leafset/
+```
+
+`.github/workflows/pages.yml` deploys it on every push to `main`. Turn it on once under
+**Settings → Pages → Source: GitHub Actions**. The base path comes from `SITE_BASE`
+(`/leafset/` by default); use `SITE_BASE=/` for a custom domain or a `<user>.github.io`
+repository.
+
+There is no backend behind the site. Blocks, documents and images live in the visitor's browser
+through `createLocalStorage` (images are capped at 512 KB, the quota is small), and the PDF comes
+from the browser's own print dialog, which is also the highest fidelity path.
 
 Turn the bundled templates into files you can inspect:
 

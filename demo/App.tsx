@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import {
   Leafset,
   blocks as presetBlocks,
@@ -11,9 +11,13 @@ import {
   type TemplateData
 } from '../src'
 import { DataPanel } from './DataPanel'
-import { TipTapBlockEditor } from './TipTapBlockEditor'
 
-const storage = createLocalStorage({ prefix: 'leafset-demo' })
+// TipTap is a dev dependency of the demo only; keep it out of the first load.
+const TipTapBlockEditor = lazy(() =>
+  import('./TipTapBlockEditor').then(module => ({ default: module.TipTapBlockEditor }))
+)
+
+const storage = createLocalStorage({ prefix: 'leafset-demo', maxImageBytes: 512 * 1024 })
 const initial = templates[0]!
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -142,6 +146,14 @@ export function App() {
           >
             Saved
           </button>
+          <a
+            className="demo-repo"
+            href="https://github.com/andrei10k/leafset"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
         </div>
       </header>
 
@@ -155,11 +167,18 @@ export function App() {
           merge={data}
           storage={storage}
           theme={THEMES[themeName]?.theme}
+          labels={{ print: 'Print / Save PDF' }}
           onAction={onAction}
           className="demo-editor"
           renderBlockEditor={
             richText
-              ? context => <TipTapBlockEditor key={context.block.id} {...context} />
+              ? context => (
+                  <Suspense
+                    fallback={<div className="demo-editor-loading">Loading editor…</div>}
+                  >
+                    <TipTapBlockEditor key={context.block.id} {...context} />
+                  </Suspense>
+                )
               : undefined
           }
         />
@@ -190,7 +209,10 @@ export function App() {
       </main>
 
       <footer className="demo-footer">
-        <span>Drag from the palette. Click a block to move, resize or edit it.</span>
+        <span>
+          Drag from the palette. Click a block to move, resize or edit it. Saved blocks and
+          documents stay in this browser.
+        </span>
         <span className="demo-events">
           {actions.length > 0 ? actions.join(' / ') : 'no actions yet'}
         </span>
