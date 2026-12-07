@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '../../editor/types'
+import type { BlockDefinition } from '../../document'
 import { ACCENT, ACCENT_SOFT, INK, LINE, MUTED, SANS, SERIF, SOFT, label } from './tokens'
 
 export const noteBlocks: BlockDefinition[] = [

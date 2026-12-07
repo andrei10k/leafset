@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '../../editor/types'
+import type { BlockDefinition } from '../../document'
 import { ACCENT, INK, LINE, MUTED, PAPER, SANS, SOFT, label } from './tokens'
 
 const CELL = `padding:11px 12px;border-bottom:1px solid ${LINE}`

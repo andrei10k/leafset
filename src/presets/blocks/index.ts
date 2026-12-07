@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '../../editor/types'
+import type { BlockDefinition } from '../../document'
 import { headerBlocks } from './header'
 import { textBlocks } from './text'
 import { detailsBlocks } from './details'

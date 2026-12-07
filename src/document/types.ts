@@ -44,6 +44,27 @@ export interface Page {
   blocks: Block[]
 }
 
+/**
+ * A palette entry, and the shape stored when a user saves a block to their
+ * library. It carries everything needed to recreate the block.
+ */
+export interface BlockDefinition {
+  /** Stable id. Generated for saved blocks, authored for built-in ones. */
+  id: string
+  name: string
+  category: string
+  description?: string
+  /** Markup for `html` blocks. May contain `{{merge}}` fields. */
+  html?: string
+  /** Renderer key. Defaults to `html`. */
+  type?: string
+  /** Handed to custom renderers and custom serializers. */
+  data?: Record<string, unknown>
+  /** Size used when the block is dropped. */
+  defaultWidth?: number
+  defaultHeight?: number
+}
+
 export interface DocumentMeta {
   title?: string
   [key: string]: unknown

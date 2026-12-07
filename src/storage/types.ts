@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '../editor/types'
+import type { BlockDefinition } from '../document'
 import type { LeafsetDocument } from '../document'
 
 export interface UploadedImage {

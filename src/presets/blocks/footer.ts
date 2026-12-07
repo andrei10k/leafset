@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '../../editor/types'
+import type { BlockDefinition } from '../../document'
 import { INK, LINE, MUTED, SANS, label } from './tokens'
 
 export const footerBlocks: BlockDefinition[] = [

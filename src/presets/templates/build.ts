@@ -1,5 +1,5 @@
 import type { Block } from '../../document'
-import type { BlockDefinition } from '../../editor/types'
+import type { BlockDefinition } from '../../document'
 import { blocks } from '../blocks'
 
 export function preset(blockId: string): BlockDefinition {
