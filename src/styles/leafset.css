@@ -40,7 +40,7 @@
   background: var(--ls-panel);
   color: var(--ls-ink);
   font-family: var(--ls-font);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
@@ -107,12 +107,12 @@
 
 .ls-select select {
   appearance: none;
-  height: 28px;
+  height: 30px;
   padding: 0 24px 0 8px;
   border: 1px solid transparent;
   border-radius: var(--ls-radius-sm);
   background: transparent;
-  font: 500 12px/1 var(--ls-font);
+  font: 500 13px/1 var(--ls-font);
   color: var(--ls-ink);
   cursor: pointer;
 }
@@ -141,7 +141,7 @@
   border: 0;
   border-radius: var(--ls-radius-sm);
   background: transparent;
-  font: 500 11px/1 var(--ls-mono);
+  font: 500 12px/1 var(--ls-mono);
   color: var(--ls-muted);
   cursor: pointer;
 }
@@ -190,7 +190,7 @@
   border-radius: var(--ls-radius-sm);
   background: var(--ls-panel);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: border-color 100ms linear, background 100ms linear;
 }
@@ -222,7 +222,7 @@
   background: var(--ls-accent);
   color: var(--ls-accent-ink);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -242,7 +242,7 @@
 /* ---------------------------------------------------------------- palette */
 
 .ls-palette {
-  width: 264px;
+  width: 286px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -266,7 +266,7 @@
   background: transparent;
   color: var(--ls-muted);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -292,7 +292,7 @@
   margin-left: 5px;
   color: var(--ls-muted);
   font-family: var(--ls-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .ls-search {
@@ -318,7 +318,7 @@
   border-radius: var(--ls-radius-sm);
   background: var(--ls-panel);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ls-ink);
 }
 
@@ -340,7 +340,7 @@
 .ls-palette-note {
   margin: 14px 6px;
   color: var(--ls-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .ls-group {
@@ -350,7 +350,7 @@
 .ls-group-title {
   margin: 0 0 4px;
   padding: 0 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ls-muted);
 }
@@ -406,13 +406,13 @@
   height: 100%;
   color: var(--ls-muted);
   font-family: var(--ls-mono);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .ls-item-name {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ls-ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -495,7 +495,7 @@
 
 .ls-page-label {
   font-family: var(--ls-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--ls-muted);
 }
 
@@ -539,12 +539,12 @@
   gap: 6px;
   border: 1px dashed var(--ls-line-strong);
   color: var(--ls-muted);
-  font-size: 12px;
+  font-size: 13px;
   pointer-events: none;
 }
 
 .ls-empty-mark {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   color: var(--ls-line-strong);
 }
@@ -684,7 +684,7 @@
   background: transparent;
   color: var(--ls-muted);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: color 100ms linear, border-color 100ms linear;
 }
@@ -706,19 +706,19 @@
 }
 
 .ls-drag-ghost-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .ls-drag-ghost-hint {
-  font-size: 10px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.6);
 }
 
 /* --------------------------------------------------------------- inspector */
 
 .ls-inspector {
-  width: 280px;
+  width: 300px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -744,7 +744,7 @@
 }
 
 .ls-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ls-muted);
 }
@@ -755,13 +755,13 @@
   border-radius: 3px;
   color: var(--ls-muted);
   font-family: var(--ls-mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .ls-inspector-empty {
   margin: 0;
   color: var(--ls-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -772,7 +772,7 @@
 }
 
 .ls-field-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ls-muted);
 }
@@ -791,18 +791,18 @@
 }
 
 .ls-field span {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ls-muted);
 }
 
 .ls-field input {
   width: 100%;
-  height: 28px;
+  height: 30px;
   padding: 0 7px;
   border: 1px solid var(--ls-line);
   border-radius: var(--ls-radius-sm);
   background: var(--ls-panel);
-  font: 500 12px/1 var(--ls-mono);
+  font: 500 13px/1 var(--ls-mono);
   color: var(--ls-ink);
 }
 
@@ -814,7 +814,7 @@
 .ls-field.is-text input {
   font-family: var(--ls-font);
   font-weight: 400;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .ls-inspector-actions {
@@ -829,7 +829,7 @@
   border: 1px solid var(--ls-line);
   border-radius: var(--ls-radius-sm);
   background: var(--ls-panel);
-  font: 400 11px/1.55 var(--ls-mono);
+  font: 400 12px/1.55 var(--ls-mono);
   color: var(--ls-ink-2);
   resize: vertical;
   min-height: 120px;
@@ -854,7 +854,7 @@
 
 .ls-block-editor :where(textarea, input, [contenteditable='true']) {
   width: 100%;
-  font: 400 12px/1.6 var(--ls-font);
+  font: 400 13px/1.6 var(--ls-font);
 }
 
 /* ------------------------------------------------------------------ toast */
@@ -870,7 +870,7 @@
   border-radius: var(--ls-radius-sm);
   background: var(--ls-ink);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13px;
   box-shadow: 0 8px 20px -12px rgba(22, 24, 26, 0.6);
   display: inline-flex;
   align-items: center;
@@ -912,7 +912,7 @@
   border-radius: 4px;
   background: #16181a;
   color: #ffffff;
-  font: 500 11px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica,
+  font: 500 12px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica,
     Arial, sans-serif;
   white-space: nowrap;
   pointer-events: none;
@@ -925,7 +925,7 @@
 
 .ls-tooltip kbd {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.6);
 }
 

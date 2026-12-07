@@ -47,7 +47,7 @@
   border-radius: 3px;
   background: transparent;
   color: var(--ink-2);
-  font: 500 11.5px/1 var(--sans);
+  font: 500 12.5px/1 var(--sans);
   cursor: pointer;
 }
 
@@ -69,7 +69,7 @@
   border-radius: 3px;
   background: transparent;
   color: var(--ink-2);
-  font: 500 11.5px/1 var(--sans);
+  font: 500 12.5px/1 var(--sans);
   cursor: pointer;
 }
 
@@ -123,7 +123,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   background: #fff;
-  font: 400 12.5px/1.6 var(--sans);
+  font: 400 13.5px/1.6 var(--sans);
   color: var(--ink);
 }
 
@@ -176,7 +176,7 @@
   border-radius: 3px;
   background: #f4f3f0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .tiptap-content a {
